@@ -1,5 +1,3 @@
-using UnityEngine;
-
 using SaffronLibrary.Prime.Systems.UI;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 
@@ -12,8 +10,8 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// - Open and close its panel on UI Open and Close commands.
 ///
 /// Usage:
-/// - Add it to the ResultsPanelUIManager GameObject under the Canvas, and keep that GameObject active so it registers in Start.
-/// - Assign its inactive child panel to the Panel field. Hide the panel, never this GameObject.
+/// - Add it to a GameObject under the Canvas, and keep that GameObject active so it registers in Start.
+/// - Assign its CanvasGroup and final score text in the Inspector, through PanelUIManager's fields.
 /// - Needs no coordinator, since it only opens and closes its panel.
 /// </summary>
 public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
