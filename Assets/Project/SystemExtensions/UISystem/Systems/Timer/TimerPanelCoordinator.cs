@@ -2,15 +2,7 @@ using UnityEngine;
 
 public class TimerPanelCoordinator : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private TimerPanelUIManager uiManager;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    private readonly TimerPanelLogicManager logicManager = new TimerPanelLogicManager();
 }
