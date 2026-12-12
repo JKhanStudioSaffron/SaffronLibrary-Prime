@@ -1,32 +1,43 @@
 using SaffronLibrary.Prime.Systems.Audio;
-using SaffronLibrary.Prime.Systems.Events;
 
+/// <summary>
+/// Purpose:
+/// Saffron Prime's audio manager, the project's AudioManager that plays the game's sounds.
+///
+/// Responsibilities:
+/// - Provide the language key the base uses for localized clips.
+/// - Provide the volumes applied to the mixer at startup, and in place of saved volumes, since the game saves none.
+///
+/// Usage:
+/// - Add it to a GameObject in the first scene, with an AudioMixerManager child assigned to its Audio Mixer field.
+/// - Only one is kept, and it persists across scenes.
+/// </summary>
 public class SaffronPrimeAudioManager : AudioManager
 {
+    /// <summary>
+    /// Returns English, the game's only language.
+    /// </summary>
+    /// <returns>The language key "en".</returns>
     protected override string GetCurrentLanguage()
     {
         return "en";
     }
 
+    /// <summary>
+    /// Returns full volume on every channel, since the game saves no volume settings.
+    /// </summary>
+    /// <returns>A VolumeMix at 0 decibels for SFX, Music and Master.</returns>
     protected override VolumeMix GetVolumePreset()
     {
         return new VolumeMix(0f, 0f, 0f);
     }
 
+    /// <summary>
+    /// Returns full volume on every channel, applied to the mixer at startup.
+    /// </summary>
+    /// <returns>A VolumeMix at 0 decibels for SFX, Music and Master.</returns>
     protected override VolumeMix GetDefaultVolumePreset()
     {
         return new VolumeMix(0f, 0f, 0f);
-    }
-
-    protected override void HandleButtonClicked(Event e)
-    {
-    }
-
-    protected override void HandleApplyButtonClicked()
-    {
-    }
-
-    protected override void HandlePageOpened(Event e)
-    {
     }
 }

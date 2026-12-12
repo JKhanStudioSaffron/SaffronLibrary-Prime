@@ -187,9 +187,9 @@
         </member>
         <member name="F:SaffronLibrary.Prime.Systems.Contracts.Domain.Factory">
             <summary>
-            Factory system for object creation, pooling, and resource instantiation.
-            Manages GameObject instantiation, object pooling patterns, prefab creation,
-            and efficient resource management to optimize memory usage and performance.
+            Factory system that builds the game's definitions from authored CSV and JSON data.
+            Resolves the build order from definition dependencies, loads the source tables,
+            and reports each finished definition list to the Table system.
             </summary>
         </member>
         <member name="F:SaffronLibrary.Prime.Systems.Contracts.Domain.Accessibility">
@@ -4634,7 +4634,7 @@
         </member>
         <member name="T:SaffronLibrary.Prime.Systems.Audio.AudioFlowController">
             <summary>
-            Abstract base class for audio domain flow controllers that bridges the command and event buses to the AudioManager.
+            Abstract base class for audio domain flow controllers that bridges the command bus to the AudioManager.
             
             <para>
             <b>Purpose:</b>
@@ -4646,20 +4646,17 @@
             <b>Responsibilities:</b>
             <list type="bullet">
             <item><description>Owns the Audio domain, so Audio commands are routed to it</description></item>
-            <item><description>Subscribes to UI events and forwards them to AudioManager for processing</description></item>
-            <item><description>Provides a virtual OnEvent hook for project-specific audio event handling</description></item>
             </list>
             </para>
             
             <para>
             <b>Usage:</b>
             Extend this class in your project, and implement HandleCommand to pass commands to the AudioManager.
-            Override <see cref="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.OnEvent(SaffronLibrary.Prime.Systems.Events.Event)"/> to handle events from other domains or customize audio event routing.
             </para>
             
             <para>
             <b>Component Type:</b>
-            This class extends <see cref="T:SaffronLibrary.Prime.Systems.Flow.FlowController"/> and implements <see cref="T:SaffronLibrary.Prime.Systems.Events.Interfaces.IEventReceiver"/>.
+            This class extends <see cref="T:SaffronLibrary.Prime.Systems.Flow.FlowController"/>.
             It is registered in the initialization manager's RegisterSystems.
             </para>
             </summary>
@@ -4667,56 +4664,26 @@
         <member name="P:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.Domain">
             <inheritdoc/>
         </member>
-        <member name="P:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.eventBus">
-            <summary>
-            The active EventBus, resolved from the service locator on each access.
-            Used to subscribe to UI-domain events.
-            </summary>
-        </member>
         <member name="F:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.audioManager">
             <summary>
             Cached reference to the <see cref="T:SaffronLibrary.Prime.Systems.Audio.AudioManager"/> singleton instance.
             
             <para>
-            Initialized in the <see cref="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.Init"/> method. Used to forward processed events to the audio manager
+            Initialized in the <see cref="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.Init"/> method. Used to forward commands to the audio manager
             for actual audio playback and state management.
             </para>
             </summary>
         </member>
         <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.Init">
             <summary>
-            Initializes the audio flow controller and establishes event subscriptions.
+            Initializes the audio flow controller.
             
             <para>
             <b>Execution Order:</b>
-            Called during system initialization. This method caches the AudioManager singleton instance
-            and subscribes to UI-domain events to receive audio-related events.
-            </para>
-            
-            <para>
-            <b>Side Effects:</b>
-            Subscribes this controller to receive UI events via the EventBus. Events will be routed
-            to the <see cref="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.OnEvent(SaffronLibrary.Prime.Systems.Events.Event)"/> method for processing.
+            Called during system initialization. This method registers the controller for Audio commands
+            through the base class, then caches the AudioManager singleton instance.
             </para>
             </summary>
-        </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioFlowController.OnEvent(SaffronLibrary.Prime.Systems.Events.Event)">
-            <summary>
-            Processes incoming events and forwards them to the AudioManager for handling.
-            
-            <para>
-            <b>Default Behavior:</b>
-            This virtual method receives UI events from the EventBus and immediately forwards them
-            to the AudioManager's ProcessEvent method for audio system processing.
-            </para>
-            
-            <para>
-            <b>Extensibility:</b>
-            Override this method in derived classes to implement project-specific event handling logic,
-            handle events from other domains, filter events, or transform events before forwarding to AudioManager.
-            </para>
-            </summary>
-            <param name="e">The event to process. Contains event data and metadata for audio event handling.</param>
         </member>
         <member name="T:SaffronLibrary.Prime.Systems.Audio.AudioManager">
             <summary>
@@ -4725,21 +4692,21 @@
             Serves as the central runtime hub processing decoupled audio commands while managing localized asset lookups and memory pools.
             
             Responsibilities:
-            Establishes a persistent, cross-scene static singleton access point for global engine-wide audio reach.
-            Rents AudioSources from a pool for voice, sound effect, and music playback, and returns them when done.
-            Tracks every playback through an AudioPlaybackTracker, and raises audio events (Started, Paused, Resumed, Ended)
-            for each through the AudioEventFactory.
-            Handles incoming audio commands to translate actions like playing, pausing, or fading channels.
-            Lets the project's AudioManager subclass play and stop audio in reaction to other systems' events,
-            such as cinematic lines, through protected methods.
-            Applies saved or preset volume profiles to the Master, Music, and SFX mixer channels,
-            restoring the saved volumes on startup once the data system is ready.
-            Supports layered music through an optional ILayeredMusicPlayer backend.
+            - Establishes a persistent, cross-scene static singleton access point for global engine-wide audio reach.
+            - Rents AudioSources from a pool for voice, sound effect, and music playback, and returns them when done.
+            - Tracks every playback through an AudioPlaybackTracker, and raises audio events (Started, Paused, Resumed, Ended)
+              for each through the AudioEventFactory.
+            - Handles incoming audio commands to translate actions like playing, pausing, or fading channels.
+            - Lets the project's AudioManager subclass play and stop audio in reaction to other systems' events,
+              such as cinematic lines, through protected methods.
+            - Applies saved or preset volume profiles to the Master, Music, and SFX mixer channels,
+              restoring the saved volumes on startup once the Table system is ready.
+            - Supports layered music through an optional ILayeredMusicPlayer backend.
             
             Usage:
-            Inherit from this base to implement platform-specific storage dependencies (like language hooks and save mapping).
-            Assign the primary mixer and the localized clip holders directly within the Unity Inspector window.
-            Route high-level playback workflows automatically by dispatching commands to the centralized system bus.
+            - Inherit from this base to implement platform-specific storage dependencies (like language hooks and save mapping).
+            - Assign the primary mixer and the localized clip holders directly within the Unity Inspector window.
+            - Route high-level playback workflows automatically by dispatching commands to the centralized system bus.
             </summary>
         </member>
         <member name="F:SaffronLibrary.Prime.Systems.Audio.AudioManager.Instance">
@@ -4809,7 +4776,7 @@
         <member name="P:SaffronLibrary.Prime.Systems.Audio.AudioManager.signalBus">
             <summary>
             The active SignalBus, resolved from the service locator on each access.
-            Used to wait for the data system before restoring saved volumes.
+            Used to wait for the Table system before restoring saved volumes.
             </summary>
         </member>
         <member name="F:SaffronLibrary.Prime.Systems.Audio.AudioManager.audioPlaybackTracker">
@@ -4839,7 +4806,7 @@
         <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.Start">
             <summary>
             Unity Start lifecycle method. Sets the UI volume context, applies the project's default volumes,
-            then restores the saved volumes once the data system is ready.
+            then restores the saved volumes once the Table system is ready.
             Runs in Start rather than Awake, so the buses created by the InitializationManager already exist.
             </summary>
         </member>
@@ -4852,7 +4819,7 @@
         <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.RestoreSavedVolume">
             <summary>
             Applies the user's saved volumes to every channel. Run once the DataSystemReady signal is raised,
-            since the saved values are read from the data system.
+            since the saved values are read from the Table system.
             </summary>
         </member>
         <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.GetDefaultVolumePreset">
@@ -5030,28 +4997,6 @@
             </summary>
             <param name="e">The audio command containing verb, subject, and parameters</param>
         </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.ProcessEvent(SaffronLibrary.Prime.Systems.Events.Event)">
-            <summary>
-            Processes incoming events forwarded by the audio flow controller, routed by their domain.
-            </summary>
-        </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.HandleUIEvent(SaffronLibrary.Prime.Systems.Events.Event)">
-            <summary>
-            Routes UI events to the appropriate handler based on verb and subject.
-            </summary>
-        </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.HandlePageOpened(SaffronLibrary.Prime.Systems.Events.Event)">
-            <summary>
-            Handles a page opening, for example to play that page's music.
-            Implemented by each project's AudioManager subclass, which reads the opened scene from the event.
-            </summary>
-            <param name="e">The page-opened event, carrying the opened scene's definition.</param>
-        </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.HandleButtonClicked(SaffronLibrary.Prime.Systems.Events.Event)">
-            <summary>
-            Routes button click events to the correct handler based on the button's tag.
-            </summary>
-        </member>
         <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.EnterLayeredAudioMode">
             <summary>
             Enables layered audio mode allowing multiple music tracks to play simultaneously.
@@ -5062,12 +5007,6 @@
             <summary>
             Disables layered audio mode and stops any active layered music playback.
             Returns to standard single-track music playback mode.
-            </summary>
-        </member>
-        <member name="M:SaffronLibrary.Prime.Systems.Audio.AudioManager.HandleApplyButtonClicked">
-            <summary>
-            Handles the Apply button click.
-            Implemented by each project's AudioManager subclass.
             </summary>
         </member>
         <member name="T:SaffronLibrary.Prime.Systems.Audio.Interfaces.IAudioTweener">
@@ -6007,6 +5946,18 @@
             Attempts to find a registered ICommandProcessor by registration key.
             Returns false if no processor is registered under that key.
             </summary>
+        </member>
+        <member name="T:SaffronLibrary.Prime.Systems.UI.IUIEventHandler">
+            <summary>
+            Implemented by classes that react to UI events, such as button clicks or pages opening,
+            without the UI system depending on them.
+            </summary>
+        </member>
+        <member name="M:SaffronLibrary.Prime.Systems.UI.IUIEventHandler.HandleUIEvent(SaffronLibrary.Prime.Systems.Events.Event)">
+            <summary>
+            Handles a UI event, such as a button being clicked.
+            </summary>
+            <param name="e">The UI event to handle.</param>
         </member>
         <member name="T:SaffronLibrary.Prime.Systems.UI.UISystemCoordinator">
              <summary>
