@@ -3,11 +3,11 @@ using UnityEngine;
 using SaffronLibrary.Prime.Systems.UI;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 
-public class ResultsScreenUIManager : UIRoot, ICommandProcessor
+public class ResultsPanelUIManager : UIRoot, ICommandProcessor
 {
     [SerializeField] private GameObject panel;
 
-    public override string RegistrationKey => SaffronPrimeUIConstants.RegistrationKey.ResultsScreen;
+    public override string RegistrationKey => SaffronPrimeUIConstants.RegistrationKey.ResultsPanel;
 
     public void ProcessCommand(ICommand cmd)
     {
