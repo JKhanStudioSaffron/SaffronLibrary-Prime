@@ -38,12 +38,11 @@ public class SaffronPrimeAudioFlowController : AudioFlowController
     }
 
     /// <summary>
-    /// Passes an event to the AudioManager through the base, only when an AudioManager exists in the scene.
+    /// Handles events for the audio system. Empty for now, and not yet subscribed to any domain.
     /// </summary>
-    /// <param name="e">The event to pass on.</param>
-    public override void OnEvent(Event e)
+    /// <param name="e">The event to handle.</param>
+    public void OnEvent(Event e)
     {
-        if (audioManager != null)
-            base.OnEvent(e);
+
     }
 }
