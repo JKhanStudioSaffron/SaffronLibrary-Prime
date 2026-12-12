@@ -49,8 +49,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36d4cc27774e8154b8050d9437f5048e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimerUIManager
-  content: {fileID: 8250662474296928710}
-  valueText: {fileID: 743301667807497801}
+  canvasGroup: {fileID: 5615514375675096575}
+  displayText: {fileID: 743301667807497801}
 --- !u!1 &4432065740745310496
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,6 +246,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 151245475047863823}
+  - component: {fileID: 5615514375675096575}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -273,3 +274,15 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 1, y: 1}
+--- !u!225 &5615514375675096575
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8250662474296928710}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
