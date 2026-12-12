@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 393620532}
   - component: {fileID: 393620533}
   m_Layer: 5
-  m_Name: ScoreUIManager
+  m_Name: ScorePanelUIManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -497,7 +497,7 @@ GameObject:
   - component: {fileID: 1714755082}
   - component: {fileID: 1714755083}
   m_Layer: 5
-  m_Name: TimerUIManager
+  m_Name: TimerPanelUIManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -589,7 +589,7 @@ GameObject:
   - component: {fileID: 1950481529}
   - component: {fileID: 1950481530}
   m_Layer: 5
-  m_Name: ResultsScreenUIManager
+  m_Name: ResultsPanelUIManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
