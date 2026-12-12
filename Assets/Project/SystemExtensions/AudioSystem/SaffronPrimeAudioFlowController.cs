@@ -7,6 +7,7 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// Saffron Prime's Audio domain flow controller, connecting the buses to the project's AudioManager.
 ///
 /// Responsibilities:
+/// - Give the AudioManager Saffron Prime's audio tweener, which every playback goes through.
 /// - Pass Audio domain commands to the AudioManager.
 /// - Pass UI events, such as target and background taps, to the AudioManager, only once one exists in the scene.
 ///
@@ -16,6 +17,10 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// </summary>
 public class SaffronPrimeAudioFlowController : AudioFlowController
 {
+    /// <summary>
+    /// Runs the base initialization, which finds the AudioManager and subscribes to UI events,
+    /// then gives the AudioManager Saffron Prime's audio tweener.
+    /// </summary>
     public override void Init()
     {
         base.Init();
