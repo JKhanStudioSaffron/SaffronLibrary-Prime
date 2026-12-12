@@ -16,6 +16,13 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// </summary>
 public class SaffronPrimeAudioFlowController : AudioFlowController
 {
+    public override void Init()
+    {
+        base.Init();
+
+        audioManager.SetAudioTweener(new SaffronPrimeAudioTweener());
+    }
+
     /// <summary>
     /// Passes Audio domain commands to the AudioManager.
     /// </summary>
