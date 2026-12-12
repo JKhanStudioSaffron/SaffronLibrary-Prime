@@ -12,7 +12,7 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Add it to a GameObject under the Canvas, alongside TimerPanelCoordinator, and keep that GameObject active so it registers in Start.
 /// - Assign it to TimerPanelCoordinator's UI Manager field.
 /// </summary>
-public class TimerPanelUIManager : UIRoot
+public class TimerPanelUIManager : PanelUIManager
 {
     /// <summary>
     /// The key this panel registers under with the UI system.

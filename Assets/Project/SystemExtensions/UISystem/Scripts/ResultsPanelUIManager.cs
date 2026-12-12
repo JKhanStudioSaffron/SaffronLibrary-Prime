@@ -16,13 +16,8 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// - Assign its inactive child panel to the Panel field. Hide the panel, never this GameObject.
 /// - Needs no coordinator, since it only opens and closes its panel.
 /// </summary>
-public class ResultsPanelUIManager : UIRoot, ICommandProcessor
+public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
 {
-    /// <summary>
-    /// The results panel shown and hidden by UI commands. Starts inactive.
-    /// </summary>
-    [SerializeField] private GameObject panel;
-
     /// <summary>
     /// The key this panel registers under with the UI system, and the key UI commands use to reach it.
     /// </summary>
@@ -40,11 +35,11 @@ public class ResultsPanelUIManager : UIRoot, ICommandProcessor
         switch (verb)
         {
             case UICommandVerb.Open:
-                panel.SetActive(true);
+                Show();
                 break;
 
             case UICommandVerb.Close:
-                panel.SetActive(false);
+                Hide();
                 break;
         }
     }

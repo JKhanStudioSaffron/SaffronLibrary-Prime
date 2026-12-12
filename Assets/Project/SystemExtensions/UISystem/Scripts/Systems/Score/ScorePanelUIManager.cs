@@ -12,7 +12,7 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Add it to the ScorePanelUIManager GameObject under the Canvas, alongside ScorePanelCoordinator, and keep that GameObject active so it registers in Start.
 /// - Assign it to ScorePanelCoordinator's View field.
 /// </summary>
-public class ScorePanelUIManager : UIRoot
+public class ScorePanelUIManager : PanelUIManager
 {
     /// <summary>
     /// The key this panel registers under with the UI system.
