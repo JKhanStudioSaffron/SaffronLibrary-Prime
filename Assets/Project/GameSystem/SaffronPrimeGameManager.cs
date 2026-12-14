@@ -4,19 +4,36 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 
 /// <summary>
 /// Purpose:
-/// Holds Saffron Prime's game logic, as a plain C# class owned by SaffronPrimeGameFlowController.
+/// Coordinates Saffron Prime's Game system, as a plain C# class owned by SaffronPrimeGameFlowController.
 ///
 /// Responsibilities:
-/// - Own the score, round time, round state, the target pool and spawning.
-/// - Handle the Game commands and UI events passed on by SaffronPrimeGameFlowController.
+/// - Route the messages passed on by SaffronPrimeGameFlowController.
+/// - Hold the ScoreTracker, RoundTracker and TargetPool, and decide what each does and when.
+/// - Take the target pool when it registers itself with a Register command.
 /// - Start the game once every system is ready.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
+/// - Holds no game rules itself. Those live in the trackers and the pool.
 /// - Not a MonoBehaviour, so it isn't attached to a GameObject.
 /// </summary>
 public class SaffronPrimeGameManager
 {
+    /// <summary>
+    /// Tracks the score, created with the manager.
+    /// </summary>
+    private readonly ScoreTracker scoreTracker = new ScoreTracker();
+
+    /// <summary>
+    /// Tracks the round and its time left, created with the manager.
+    /// </summary>
+    private readonly RoundTracker roundTracker = new RoundTracker();
+
+    /// <summary>
+    /// The target pool in the scene, set when it registers itself. Null until then.
+    /// </summary>
+    private TargetPool targetPool;
+
     /// <summary>
     /// Runs once the SystemsReady signal is raised, when every system has started.
     /// </summary>
@@ -26,11 +43,36 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Handles a Game domain command passed on by SaffronPrimeGameFlowController.
+    /// Handles a Game domain command passed on by SaffronPrimeGameFlowController, routed by its verb and subject.
+    /// Registers the target pool on Register with subject Pool, and ignores anything else.
     /// </summary>
     /// <param name="cmd">The command to handle.</param>
-    public void OnCommand(ICommand cmd)
+    public void ProcessCommand(ICommand cmd)
     {
+        var verb = (GameCommandVerb)cmd.Verb;
+        cmd.Params.TryGet(GameKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case GameCommandVerb.Register:
+                switch (subject)
+                {
+                    case GameSubjects.Pool:
+                        RegisterTargetPool(cmd);
+                        break;
+                }
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Keeps the target pool carried by a Register command. Does nothing if the command carries none.
+    /// </summary>
+    /// <param name="cmd">The Register command, carrying the target pool.</param>
+    private void RegisterTargetPool(ICommand cmd)
+    {
+        if (cmd.Params.TryGet(GameKeys.TargetPool, out var pool))
+            targetPool = pool;
     }
 
     /// <summary>

@@ -63,7 +63,7 @@ public class SaffronPrimeGameFlowController : FlowController
     /// <param name="cmd">The command to pass on.</param>
     protected override void HandleCommand(ICommand cmd)
     {
-        gameManager.OnCommand(cmd);
+        gameManager.ProcessCommand(cmd);
     }
 
     /// <summary>
