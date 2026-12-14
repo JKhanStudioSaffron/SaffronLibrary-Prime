@@ -13,4 +13,6 @@ public enum GameCommandVerb
     /// Restarts something, such as the round, given by the command's subject.
     /// </summary>
     Restart = 1,
+
+    Register = 2,
 }

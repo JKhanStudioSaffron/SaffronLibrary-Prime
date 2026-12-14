@@ -18,4 +18,6 @@ public enum GameSubjects
     /// The score, such as it being updated or asked for.
     /// </summary>
     Score = 2,
+
+    Pool = 3,
 }

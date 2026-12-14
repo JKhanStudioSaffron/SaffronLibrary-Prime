@@ -18,4 +18,6 @@ public static class GameKeyNames
     /// The name of the key carrying the score.
     /// </summary>
     public const string Score = Base + ".score";
+
+    public const string TargetPool = Base + ".targetpool";
 }

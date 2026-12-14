@@ -18,4 +18,7 @@ public static class GameKeys
     /// </summary>
     public static readonly ParamKey<int> Score =
         new(GameKeyNames.Score);
+
+    public static readonly ParamKey<TargetPool> TargetPool =
+        new(GameKeyNames.TargetPool);
 }
