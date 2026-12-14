@@ -12,8 +12,14 @@
 /// </summary>
 public class ScoreTracker
 {
+    /// <summary>
+    /// The player's score in the current round. Only changed by this class.
+    /// </summary>
     public int Score { get; private set; }
 
+    /// <summary>
+    /// Resets the score to 0, for the start of a round.
+    /// </summary>
     public void Reset()
     {
         Score = 0;

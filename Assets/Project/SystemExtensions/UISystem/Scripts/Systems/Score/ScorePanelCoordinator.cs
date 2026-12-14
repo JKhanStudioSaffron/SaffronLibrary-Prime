@@ -6,19 +6,28 @@ using SaffronLibrary.Prime.Systems.Events;
 /// Coordinates the score panel, tying its logic and its display together so neither does both jobs.
 ///
 /// Responsibilities:
-/// - Receive the messages that affect the score panel, such as the round starting and the score changing.
-/// - Ask ScorePanelLogicManager for the value to show, then update ScorePanelUIManager with it.
+/// - Show the score panel with its starting score once the Game is ready.
+/// - Receive score updates from the Game, store them in ScorePanelLogicManager, and display its text on ScorePanelUIManager.
 ///
 /// Usage:
 /// - Add it to the same GameObject as ScorePanelUIManager, and assign that component to its UI Manager field.
-/// - Subscribes to its messages itself, so it isn't registered with any flow controller.
+/// - Subscribes to its messages through PanelCoordinator, so it isn't registered with any flow controller.
 /// </summary>
 public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
 {
+    /// <summary>
+    /// Holds the score shown on the panel and formats it as text, created with the coordinator.
+    /// </summary>
     private readonly ScorePanelLogicManager logicManager = new ScorePanelLogicManager();
 
+    /// <summary>
+    /// Listens to Game events, where score updates are raised.
+    /// </summary>
     protected override Domain EventDomain => Domain.Game;
 
+    /// <summary>
+    /// Displays the starting score, then shows the panel through the base.
+    /// </summary>
     protected override void OnGameReady()
     {
         uiManager.SetText(logicManager.GetScoreText());
@@ -26,6 +35,10 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
         base.OnGameReady();
     }
 
+    /// <summary>
+    /// Handles a Game event, routed by its verb and subject. Shows the new score on a score update, and ignores anything else.
+    /// </summary>
+    /// <param name="e">The Game event to handle.</param>
     protected override void OnEvent(Event e)
     {
         var verb = (GameEventVerb)e.Verb;
@@ -44,6 +57,10 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
         }
     }
 
+    /// <summary>
+    /// Stores the score carried by a score update, and displays it. Does nothing if the event carries no score.
+    /// </summary>
+    /// <param name="e">The score update event, carrying the new score.</param>
     private void ShowScore(Event e)
     {
         if (e.Params.TryGet(GameKeys.Score, out var score))
