@@ -1,4 +1,5 @@
-using UnityEngine;
+using SaffronLibrary.Prime.Systems.Contracts;
+using SaffronLibrary.Prime.Systems.Events;
 
 /// <summary>
 /// Purpose:
@@ -12,15 +13,44 @@ using UnityEngine;
 /// - Add it to the same GameObject as ScorePanelUIManager, and assign that component to its UI Manager field.
 /// - Subscribes to its messages itself, so it isn't registered with any flow controller.
 /// </summary>
-public class ScorePanelCoordinator : MonoBehaviour
+public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
 {
-    /// <summary>
-    /// The score panel this coordinator updates. Assigned in the Inspector.
-    /// </summary>
-    [SerializeField] private ScorePanelUIManager uiManager;
-
-    /// <summary>
-    /// Holds the score panel's logic, created with this coordinator.
-    /// </summary>
     private readonly ScorePanelLogicManager logicManager = new ScorePanelLogicManager();
+
+    protected override Domain EventDomain => Domain.Game;
+
+    protected override void OnGameReady()
+    {
+        uiManager.SetText(logicManager.GetScoreText());
+
+        base.OnGameReady();
+    }
+
+    protected override void OnEvent(Event e)
+    {
+        var verb = (GameEventVerb)e.Verb;
+        e.Params.TryGet(GameKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case GameEventVerb.Updated:
+                switch (subject)
+                {
+                    case GameSubjects.Score:
+                        ShowScore(e);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void ShowScore(Event e)
+    {
+        if (e.Params.TryGet(GameKeys.Score, out var score))
+        {
+            logicManager.SetScore(score);
+
+            uiManager.SetText(logicManager.GetScoreText());
+        }
+    }
 }

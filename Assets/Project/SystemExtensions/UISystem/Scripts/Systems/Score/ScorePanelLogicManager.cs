@@ -11,5 +11,15 @@
 /// </summary>
 public class ScorePanelLogicManager
 {
+    private int score;
 
+    public void SetScore(int newScore)
+    {
+        score = newScore;
+    }
+
+    public string GetScoreText()
+    {
+        return score.ToString();
+    }
 }

@@ -12,4 +12,15 @@
 /// </summary>
 public class TimerPanelLogicManager
 {
+    private int timeLeft;
+
+    public void Reset()
+    {
+        timeLeft = SaffronPrimeGameConstants.RoundTime;
+    }
+
+    public string GetTimeText()
+    {
+        return timeLeft.ToString();
+    }
 }

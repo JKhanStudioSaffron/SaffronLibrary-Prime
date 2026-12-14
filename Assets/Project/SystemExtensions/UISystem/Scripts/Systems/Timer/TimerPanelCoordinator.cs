@@ -1,4 +1,4 @@
-using UnityEngine;
+using SaffronLibrary.Prime.Systems.Contracts;
 
 /// <summary>
 /// Purpose:
@@ -12,15 +12,22 @@ using UnityEngine;
 /// - Add it to the same GameObject as TimerPanelUIManager, and assign that component to its UI Manager field.
 /// - Subscribes to its messages itself, so it isn't registered with any flow controller.
 /// </summary>
-public class TimerPanelCoordinator : MonoBehaviour
+public class TimerPanelCoordinator : PanelCoordinator<TimerPanelUIManager>
 {
-    /// <summary>
-    /// The timer panel this coordinator updates. Assigned in the Inspector.
-    /// </summary>
-    [SerializeField] private TimerPanelUIManager uiManager;
-
-    /// <summary>
-    /// Holds the timer panel's logic, created with this coordinator.
-    /// </summary>
     private readonly TimerPanelLogicManager logicManager = new TimerPanelLogicManager();
+
+    protected override Domain EventDomain => Domain.Scheduler;
+
+    protected override void OnGameReady()
+    {
+        logicManager.Reset();
+
+        uiManager.SetText(logicManager.GetTimeText());
+
+        base.OnGameReady();
+    }
+
+    protected override void OnEvent(SaffronLibrary.Prime.Systems.Events.Event e)
+    {
+    }
 }

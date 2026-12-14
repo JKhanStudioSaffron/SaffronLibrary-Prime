@@ -12,7 +12,7 @@ using SaffronLibrary.Prime.Systems.Signals;
 /// - Hold the ScoreTracker, RoundTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
-/// - Schedule the repeating job that spawns targets, for as long as the target pool exists.
+/// - Start each round, by resetting the score and round time and scheduling the target spawns.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
@@ -39,13 +39,24 @@ public class SaffronPrimeGameManager
 
     /// <summary>
     /// Initializes the game once the SystemsReady signal is raised. Creates the pool's targets,
-    /// then raises GameSystemReady so other systems know the Game is ready for a round.
+    /// raises GameSystemReady so other systems know the Game is ready, then starts the first round.
     /// </summary>
     public void InitializeGame()
     {
         targetPool.CreateTargets();
 
         BusUtility.Raise(new Signal(GameSignals.GameSystemReady));
+
+        StartRound();
+    }
+
+    /// <summary>
+    /// Starts a round. Resets the score and the round time, then schedules the target spawns.
+    /// </summary>
+    private void StartRound()
+    {
+        scoreTracker.Reset();
+        roundTracker.StartRound();
 
         ScheduleTargetSpawns();
     }

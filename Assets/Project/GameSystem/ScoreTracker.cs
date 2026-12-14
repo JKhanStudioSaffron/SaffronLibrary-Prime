@@ -12,4 +12,10 @@
 /// </summary>
 public class ScoreTracker
 {
+    public int Score { get; private set; }
+
+    public void Reset()
+    {
+        Score = 0;
+    }
 }

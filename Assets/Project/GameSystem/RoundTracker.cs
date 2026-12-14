@@ -1,9 +1,9 @@
 /// <summary>
 /// Purpose:
-/// Tracks Saffron Prime's round, the Game's source of truth for whether a round is running and how long is left.
+/// Tracks Saffron Prime's round, the Game's source of truth for how long is left in it.
 ///
 /// Responsibilities:
-/// - Hold whether a round is running, and the time left in it.
+/// - Hold the time left in the round.
 /// - Count the time down each second, and say when the round is over.
 ///
 /// Usage:
@@ -12,4 +12,16 @@
 /// </summary>
 public class RoundTracker
 {
+    /// <summary>
+    /// The seconds left in the current round.
+    /// </summary>
+    private int timeLeft;
+
+    /// <summary>
+    /// Starts a round, setting the time left to the full round length.
+    /// </summary>
+    public void StartRound()
+    {
+        timeLeft = SaffronPrimeGameConstants.RoundTime;
+    }
 }
