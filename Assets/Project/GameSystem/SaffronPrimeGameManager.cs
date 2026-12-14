@@ -12,6 +12,7 @@ using SaffronLibrary.Prime.Systems.Signals;
 /// - Hold the ScoreTracker, RoundTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
+/// - Schedule the repeating job that spawns targets, for as long as the target pool exists.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
@@ -82,6 +83,10 @@ public class SaffronPrimeGameManager
             targetPool = pool;
     }
 
+    /// <summary>
+    /// Asks the Scheduler to call the target pool's SpawnTarget every SpawnInterval seconds, starting straight away.
+    /// The job repeats until it's cancelled, or until the target pool no longer exists.
+    /// </summary>
     private void ScheduleTargetSpawns()
     {
         var config = new Config(0f, SaffronPrimeGameConstants.SpawnInterval);
@@ -94,6 +99,11 @@ public class SaffronPrimeGameManager
             .Send();
     }
 
+    /// <summary>
+    /// Returns true while the target pool exists. Used as the spawn job's KeepRunning condition,
+    /// so the Scheduler removes the job once the pool is destroyed, such as when the scene unloads.
+    /// </summary>
+    /// <returns>True if the target pool still exists, false once it's destroyed.</returns>
     private bool HasTargetPool()
     {
         return targetPool != null;

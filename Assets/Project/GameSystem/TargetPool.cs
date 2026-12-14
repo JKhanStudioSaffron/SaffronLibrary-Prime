@@ -10,6 +10,7 @@ using UnityEngine;
 /// - Hold the target prefab, and act as the container the targets are created under.
 /// - Register itself with the Game system in Awake, so SaffronPrimeGameManager has it before SystemsReady is raised.
 /// - Create the pool's targets once, hidden, each with an ID matching its position in the pool.
+/// - Spawn a hidden target at a random position inside its area, when one is free.
 ///
 /// Usage:
 /// - Add it to the Targets GameObject under the Canvas, and assign the target prefab and pool size in the Inspector.
@@ -32,6 +33,9 @@ public class TargetPool : MonoBehaviour
     /// </summary>
     private readonly List<TargetInteractable> targets = new List<TargetInteractable>();
 
+    /// <summary>
+    /// This GameObject's RectTransform, whose rect is the area targets spawn inside.
+    /// </summary>
     private RectTransform area => (RectTransform)transform;
 
     /// <summary>
@@ -65,6 +69,10 @@ public class TargetPool : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Shows a hidden target at a random position inside the area. Does nothing if every target is already showing.
+    /// Called by the Scheduler's spawn job, every SpawnInterval seconds.
+    /// </summary>
     public void SpawnTarget()
     {
         var target = FindHiddenTarget();
@@ -73,6 +81,11 @@ public class TargetPool : MonoBehaviour
             ShowTargetAtRandomPosition(target);
     }
 
+    /// <summary>
+    /// Returns the first hidden target, or null if every target is showing.
+    /// A target's active state is the only record of whether it's free.
+    /// </summary>
+    /// <returns>A hidden target, or null.</returns>
     private TargetInteractable FindHiddenTarget()
     {
         foreach (var target in targets)
@@ -86,6 +99,10 @@ public class TargetPool : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// Moves the target to a random position inside the area, then shows it.
+    /// </summary>
+    /// <param name="target">The hidden target to show.</param>
     private void ShowTargetAtRandomPosition(TargetInteractable target)
     {
         var targetRect = (RectTransform)target.transform;
@@ -94,6 +111,12 @@ public class TargetPool : MonoBehaviour
         target.gameObject.SetActive(true);
     }
 
+    /// <summary>
+    /// Returns a random local position inside the area, kept half the target's size away from each edge,
+    /// so the whole target stays inside. Assumes the target's pivot is at its centre.
+    /// </summary>
+    /// <param name="targetRect">The target being placed, used for its size.</param>
+    /// <returns>A local position for the target.</returns>
     private Vector2 GetRandomPosition(RectTransform targetRect)
     {
         var bounds = area.rect;
