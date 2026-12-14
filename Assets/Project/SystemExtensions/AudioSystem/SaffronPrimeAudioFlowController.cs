@@ -1,6 +1,9 @@
+using SaffronLibrary.Prime.Systems.Application;
 using SaffronLibrary.Prime.Systems.Audio;
-using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.Bus.Events;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
+using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.Contracts;
 
 /// <summary>
 /// Purpose:
@@ -17,6 +20,8 @@ using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 /// </summary>
 public class SaffronPrimeAudioFlowController : AudioFlowController
 {
+    private EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
+
     /// <summary>
     /// Runs the base initialization, which finds the AudioManager and subscribes to UI events,
     /// then gives the AudioManager Saffron Prime's audio tweener.
@@ -26,6 +31,8 @@ public class SaffronPrimeAudioFlowController : AudioFlowController
         base.Init();
 
         audioManager.SetAudioTweener(new SaffronPrimeAudioTweener());
+
+        eventBus.Register(Domain.UI, OnEvent);
     }
 
     /// <summary>
@@ -43,6 +50,7 @@ public class SaffronPrimeAudioFlowController : AudioFlowController
     /// <param name="e">The event to handle.</param>
     public void OnEvent(Event e)
     {
-
+        if(audioManager is SaffronPrimeAudioManager projectAudioManager)
+            projectAudioManager.ProcessEvent(e);
     }
 }

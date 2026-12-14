@@ -1,6 +1,8 @@
 using UnityEngine;
 
+using SaffronLibrary.Prime.Systems.Contracts;
 using SaffronLibrary.Prime.Systems.Input.Interfaces;
+using SaffronLibrary.Prime.Systems.UI;
 
 /// <summary>
 /// Purpose:
@@ -20,6 +22,9 @@ public class BackgroundInteractable : MonoBehaviour, IInteractable
     /// </summary>
     public void OnInteraction()
     {
-        Debug.Log("[BackgroundInteractable] Background tapped.");
+        UIEventMessageBuilder.Create(UIEventVerb.Clicked, UISubjects.Image)
+            .AddParam(CoreParamKeys.Tag, SaffronPrimeUIConstants.Tag.Background)
+            .BuildMessage()
+            .Send();
     }
 }

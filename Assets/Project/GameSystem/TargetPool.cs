@@ -127,4 +127,9 @@ public class TargetPool : MonoBehaviour
 
         return new Vector2(x, y);
     }
+
+    public void HideTarget(int id)
+    {
+        targets[id].gameObject.SetActive(false);
+    }
 }

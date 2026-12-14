@@ -1,4 +1,7 @@
 using SaffronLibrary.Prime.Systems.Audio;
+using SaffronLibrary.Prime.Systems.Contracts;
+using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.UI;
 
 /// <summary>
 /// Purpose:
@@ -39,5 +42,33 @@ public class SaffronPrimeAudioManager : AudioManager
     protected override VolumeMix GetDefaultVolumePreset()
     {
         return new VolumeMix(0f, 0f, 0f);
+    }
+
+    public void ProcessEvent(Event e)
+    {
+        var verb = (UIEventVerb)e.Verb;
+
+        switch (verb)
+        {
+            case UIEventVerb.Clicked:
+                PlayTapSound(e);
+                break;
+        }
+    }
+
+    private void PlayTapSound(Event e)
+    {
+        e.Params.TryGet(CoreParamKeys.Tag, out var tag);
+
+        switch (tag)
+        {
+            case SaffronPrimeUIConstants.Tag.Target:
+                AudioCommandFactory.PlayClip(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Hit); //Replace with Protected base call
+                break;
+
+            case SaffronPrimeUIConstants.Tag.Background:
+                AudioCommandFactory.PlayClip(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Miss); //Replace with Protected base call
+                break;
+        }
     }
 }

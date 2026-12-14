@@ -1,7 +1,10 @@
 using SaffronLibrary.Prime.Systems.Bus;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
+using SaffronLibrary.Prime.Systems.Contracts;
+using SaffronLibrary.Prime.Systems.Events;
 using SaffronLibrary.Prime.Systems.Scheduler;
 using SaffronLibrary.Prime.Systems.Signals;
+using SaffronLibrary.Prime.Systems.UI;
 
 /// <summary>
 /// Purpose:
@@ -107,7 +110,7 @@ public class SaffronPrimeGameManager
         SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Schedule, SchedulerSubject.Job)
             .AddParam(SchedulerKeys.Job, job)
             .BuildMessage()
-            .Send();
+            .Send();    
     }
 
     /// <summary>
@@ -124,7 +127,33 @@ public class SaffronPrimeGameManager
     /// Handles a UI event passed on by SaffronPrimeGameFlowController, such as a target or background tap.
     /// </summary>
     /// <param name="e">The event to handle.</param>
-    public void ProcessEvent(SaffronLibrary.Prime.Systems.Events.Event e)
+    public void ProcessEvent(Event e)
     {
+        var verb = (UIEventVerb)e.Verb;
+
+        switch (verb)
+        {
+            case UIEventVerb.Clicked:
+                HandleClicked(e);
+                break;
+        }
+    }
+
+    private void HandleClicked(Event e)
+    {
+        e.Params.TryGet(CoreParamKeys.Tag, out var tag);
+
+        switch (tag)
+        {
+            case SaffronPrimeUIConstants.Tag.Target:
+                HandleTargetClicked(e);
+                break;
+        }
+    }
+
+    private void HandleTargetClicked(Event e)
+    {
+        if (e.Params.TryGet(CoreParamKeys.ID, out var id))
+            targetPool.HideTarget(id);
     }
 }

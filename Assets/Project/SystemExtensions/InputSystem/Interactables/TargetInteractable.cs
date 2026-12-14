@@ -1,6 +1,8 @@
 using UnityEngine;
 
+using SaffronLibrary.Prime.Systems.Contracts;
 using SaffronLibrary.Prime.Systems.Input.Interfaces;
+using SaffronLibrary.Prime.Systems.UI;
 
 /// <summary>
 /// Purpose:
@@ -35,6 +37,10 @@ public class TargetInteractable : MonoBehaviour, IInteractable
     /// </summary>
     public void OnInteraction()
     {
-        Debug.Log($"[TargetInteractable] Target {Id} tapped.");
+        UIEventMessageBuilder.Create(UIEventVerb.Clicked, UISubjects.Image)
+            .AddParam(CoreParamKeys.Tag, SaffronPrimeUIConstants.Tag.Target)
+            .AddParam(CoreParamKeys.ID, Id)
+            .BuildMessage()
+            .Send();
     }
 }

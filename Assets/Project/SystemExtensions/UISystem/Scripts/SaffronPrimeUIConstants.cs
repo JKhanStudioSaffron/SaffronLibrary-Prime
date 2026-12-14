@@ -12,4 +12,10 @@ public static class SaffronPrimeUIConstants
         public const string TimerPanel = "TimerPanel";
         public const string ResultsPanel = "ResultsPanel";
     }
+
+    public static class Tag
+    {
+        public const string Target = "Target";
+        public const string Background = "Background";
+    }
 }
