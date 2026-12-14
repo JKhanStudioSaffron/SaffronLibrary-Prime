@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -18,6 +19,9 @@ public class TargetPool : MonoBehaviour
     /// The prefab every target is created from. Assigned in the Inspector.
     /// </summary>
     [SerializeField] private TargetInteractable targetPrefab;
+    [SerializeField] private int poolSize = 10;
+
+    private readonly List<TargetInteractable> targets = new List<TargetInteractable>();
 
     /// <summary>
     /// Registers this pool with the Game system with a Register command, carrying itself.
@@ -29,5 +33,19 @@ public class TargetPool : MonoBehaviour
             .AddParam(GameKeys.TargetPool, this)
             .BuildMessage()
             .Send();
+    }
+
+    public void CreateTargets()
+    {
+        for (int id = 0; id < poolSize; id++)
+        {
+            var target = Instantiate(targetPrefab, transform);
+
+            target.name = $"Target {id}";
+            target.SetId(id);
+            target.gameObject.SetActive(false);
+
+            targets.Add(target);
+        }
     }
 }

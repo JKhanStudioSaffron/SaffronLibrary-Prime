@@ -1,6 +1,8 @@
 using UnityEngine;
 
+using SaffronLibrary.Prime.Systems.Bus;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
+using SaffronLibrary.Prime.Systems.Signals;
 
 /// <summary>
 /// Purpose:
@@ -37,9 +39,13 @@ public class SaffronPrimeGameManager
     /// <summary>
     /// Runs once the SystemsReady signal is raised, when every system has started.
     /// </summary>
-    public void OnSystemsReady()
+    public void InitializeGame()
     {
-        Debug.Log("[SaffronPrimeGameManager] Systems ready.");
+        targetPool.CreateTargets();
+
+        BusUtility.Raise(new Signal(GameSignals.GameSystemReady));
+
+        Debug.Log("[SaffronPrimeGameManager] Target pool built, GameSystemReady raised.");
     }
 
     /// <summary>
