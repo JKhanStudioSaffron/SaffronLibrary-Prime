@@ -32,11 +32,6 @@ public class SaffronPrimeGameManager
     private readonly ScoreTracker scoreTracker = new ScoreTracker();
 
     /// <summary>
-    /// Tracks the round and its time left, created with the manager.
-    /// </summary>
-    private readonly RoundTracker roundTracker = new RoundTracker();
-
-    /// <summary>
     /// The target pool in the scene, set when it registers itself, before SystemsReady is raised.
     /// </summary>
     private TargetPool targetPool;
@@ -60,7 +55,6 @@ public class SaffronPrimeGameManager
     private void StartRound()
     {
         scoreTracker.Reset();
-        roundTracker.StartRound();
 
         ScheduleTargetSpawns();
     }
@@ -165,6 +159,18 @@ public class SaffronPrimeGameManager
     private void HandleTargetClicked(Event e)
     {
         if (e.Params.TryGet(CoreParamKeys.ID, out var id))
+        {
             targetPool.HideTarget(id);
+            scoreTracker.AddPoint();
+            AnnounceScoreUpdate();
+        }
+    }
+
+    private void AnnounceScoreUpdate()
+    {
+        GameEventMessageBuilder.Create(GameEventVerb.Updated, GameSubjects.Score)
+            .AddParam(GameKeys.Score, scoreTracker.Score)
+            .BuildMessage()
+            .Send();
     }
 }

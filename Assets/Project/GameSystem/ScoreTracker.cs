@@ -24,4 +24,9 @@ public class ScoreTracker
     {
         Score = 0;
     }
+
+    public void AddPoint()
+    {
+        Score++;
+    }
 }
