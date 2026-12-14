@@ -7,10 +7,11 @@ using UnityEngine;
 ///
 /// Responsibilities:
 /// - Hold the target prefab, and act as the container the targets are created under.
-/// - Register itself with the Game system on Start, so SaffronPrimeGameManager can use it.
+/// - Register itself with the Game system in Awake, so SaffronPrimeGameManager has it before SystemsReady is raised.
+/// - Create the pool's targets once, hidden, each with an ID matching its position in the pool.
 ///
 /// Usage:
-/// - Add it to the Targets GameObject under the Canvas, and assign the target prefab in the Inspector.
+/// - Add it to the Targets GameObject under the Canvas, and assign the target prefab and pool size in the Inspector.
 /// - Registers itself, so nothing else needs a reference to it.
 /// </summary>
 public class TargetPool : MonoBehaviour
@@ -19,15 +20,23 @@ public class TargetPool : MonoBehaviour
     /// The prefab every target is created from. Assigned in the Inspector.
     /// </summary>
     [SerializeField] private TargetInteractable targetPrefab;
+
+    /// <summary>
+    /// How many targets the pool creates, and so the most that can be on screen at once. Set in the Inspector.
+    /// </summary>
     [SerializeField] private int poolSize = 10;
 
+    /// <summary>
+    /// Every target the pool created, in ID order, so a target's ID is its position in the list.
+    /// </summary>
     private readonly List<TargetInteractable> targets = new List<TargetInteractable>();
 
     /// <summary>
     /// Registers this pool with the Game system with a Register command, carrying itself.
-    /// Runs in Start rather than Awake, so the buses created by the InitializationManager already exist.
+    /// Runs in Awake, after SaffronPrimeInitializationManager has created the buses, since its execution order runs it first.
+    /// The command is queued until the Game flow controller is ready, so the pool is registered before SystemsReady is raised.
     /// </summary>
-    private void Start()
+    private void Awake()
     {
         GameCommandMessageBuilder.Create(GameCommandVerb.Register, GameSubjects.Pool)
             .AddParam(GameKeys.TargetPool, this)
@@ -35,6 +44,10 @@ public class TargetPool : MonoBehaviour
             .Send();
     }
 
+    /// <summary>
+    /// Creates the pool's targets under this GameObject, hidden, each given its ID and named after it.
+    /// Called once by SaffronPrimeGameManager when the game initializes.
+    /// </summary>
     public void CreateTargets()
     {
         for (int id = 0; id < poolSize; id++)

@@ -1,5 +1,3 @@
-using UnityEngine;
-
 using SaffronLibrary.Prime.Systems.Bus;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 using SaffronLibrary.Prime.Systems.Signals;
@@ -12,10 +10,11 @@ using SaffronLibrary.Prime.Systems.Signals;
 /// - Route the messages passed on by SaffronPrimeGameFlowController.
 /// - Hold the ScoreTracker, RoundTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
-/// - Start the game once every system is ready.
+/// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
+/// - Relies on the target pool registering before SystemsReady, which SaffronPrimeInitializationManager's execution order guarantees.
 /// - Holds no game rules itself. Those live in the trackers and the pool.
 /// - Not a MonoBehaviour, so it isn't attached to a GameObject.
 /// </summary>
@@ -32,20 +31,19 @@ public class SaffronPrimeGameManager
     private readonly RoundTracker roundTracker = new RoundTracker();
 
     /// <summary>
-    /// The target pool in the scene, set when it registers itself. Null until then.
+    /// The target pool in the scene, set when it registers itself, before SystemsReady is raised.
     /// </summary>
     private TargetPool targetPool;
 
     /// <summary>
-    /// Runs once the SystemsReady signal is raised, when every system has started.
+    /// Initializes the game once the SystemsReady signal is raised. Creates the pool's targets,
+    /// then raises GameSystemReady so other systems know the Game is ready for a round.
     /// </summary>
     public void InitializeGame()
     {
         targetPool.CreateTargets();
 
         BusUtility.Raise(new Signal(GameSignals.GameSystemReady));
-
-        Debug.Log("[SaffronPrimeGameManager] Target pool built, GameSystemReady raised.");
     }
 
     /// <summary>

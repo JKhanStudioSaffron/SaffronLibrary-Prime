@@ -14,7 +14,7 @@ using SaffronLibrary.Prime.Systems.Events;
 /// Responsibilities:
 /// - Own Domain.Game, so Game commands are routed to it, and pass them to SaffronPrimeGameManager.
 /// - Subscribe to UI events, such as target and background taps, and pass them to SaffronPrimeGameManager.
-/// - Run SaffronPrimeGameManager.OnSystemsReady once the SystemsReady signal is raised.
+/// - Run SaffronPrimeGameManager.InitializeGame once the SystemsReady signal is raised.
 ///
 /// Usage:
 /// - Attach it with AttachAddOnSystems in SaffronPrimeInitializationManager.RegisterSystems.
@@ -35,18 +35,18 @@ public class SaffronPrimeGameFlowController : FlowController
 
     /// <summary>
     /// The active SignalBus, resolved from the service locator on each access.
-    /// Used to run SaffronPrimeGameManager.OnSystemsReady once all systems are ready.
+    /// Used to run SaffronPrimeGameManager.InitializeGame once all systems are ready.
     /// </summary>
     private SignalBus signalBus => ServiceLocator.GetBusRegistry().SignalBus;
 
     /// <summary>
-    /// The game manager that holds the game's logic, created with this controller.
+    /// The game manager that coordinates the Game system, created with this controller.
     /// </summary>
     private readonly SaffronPrimeGameManager gameManager = new SaffronPrimeGameManager();
 
     /// <summary>
     /// Runs the base initialization that registers for Game commands, subscribes to UI events,
-    /// and wires the SystemsReady signal to SaffronPrimeGameManager.OnSystemsReady.
+    /// and wires the SystemsReady signal to SaffronPrimeGameManager.InitializeGame.
     /// </summary>
     public override void Init()
     {
