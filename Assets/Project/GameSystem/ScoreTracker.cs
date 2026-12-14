@@ -8,7 +8,7 @@
 ///
 /// Usage:
 /// - Created and owned by SaffronPrimeGameManager, which calls it and acts on what it returns.
-/// - Plain C# class with no messaging, so it never sends messages or calls other trackers.
+/// - Plain C# class with no messaging, so it never sends messages itself.
 /// </summary>
 public class ScoreTracker
 {
@@ -25,6 +25,9 @@ public class ScoreTracker
         Score = 0;
     }
 
+    /// <summary>
+    /// Adds one point to the score, for a target hit.
+    /// </summary>
     public void AddPoint()
     {
         Score++;

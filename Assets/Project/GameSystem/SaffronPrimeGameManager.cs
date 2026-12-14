@@ -12,16 +12,16 @@ using SaffronLibrary.Prime.Systems.UI;
 ///
 /// Responsibilities:
 /// - Route the messages passed on by SaffronPrimeGameFlowController.
-/// - Hold the ScoreTracker, RoundTracker and TargetPool, and decide what each does and when.
+/// - Hold the ScoreTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
-/// - Start each round, by resetting the score and round time and scheduling the target spawns.
-/// - Hide a target when it's tapped.
+/// - Start each round, by resetting the score and scheduling the target spawns.
+/// - When a target is tapped, hide it, add a point and announce the new score.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
 /// - Relies on the target pool registering before SystemsReady, which SaffronPrimeInitializationManager's execution order guarantees.
-/// - Holds no game rules itself. Those live in the trackers and the pool.
+/// - Holds no game rules itself. Those live in ScoreTracker and the pool.
 /// - Not a MonoBehaviour, so it isn't attached to a GameObject.
 /// </summary>
 public class SaffronPrimeGameManager
@@ -50,7 +50,7 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Starts a round. Resets the score and the round time, then schedules the target spawns.
+    /// Starts a round. Resets the score, then schedules the target spawns.
     /// </summary>
     private void StartRound()
     {
@@ -105,7 +105,7 @@ public class SaffronPrimeGameManager
         SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Schedule, SchedulerSubject.Job)
             .AddParam(SchedulerKeys.Job, job)
             .BuildMessage()
-            .Send();    
+            .Send();
     }
 
     /// <summary>
@@ -153,7 +153,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Hides the tapped target, found by the ID the event carries. Does nothing if the event carries none.
+    /// Hides the tapped target, found by the ID the event carries, adds a point and announces the new score.
+    /// Does nothing if the event carries no ID.
     /// </summary>
     /// <param name="e">The Clicked event, carrying the target's ID.</param>
     private void HandleTargetClicked(Event e)
@@ -166,6 +167,9 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Raises a Game Updated event with subject Score, carrying the current score, so the score panel can show it.
+    /// </summary>
     private void AnnounceScoreUpdate()
     {
         GameEventMessageBuilder.Create(GameEventVerb.Updated, GameSubjects.Score)
