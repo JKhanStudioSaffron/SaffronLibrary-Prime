@@ -10,7 +10,7 @@ using SaffronLibrary.Prime.Systems.UI;
 ///
 /// Responsibilities:
 /// - Hold the target's ID, set by the target pool, so the Game can tell which target was tapped.
-/// - React when InputManager reports a tap on the target. Logs the tap for now.
+/// - Raise a Clicked event tagged Target, carrying its ID, when InputManager reports a tap on the target.
 ///
 /// Usage:
 /// - Add it to the target prefab, on a UI Image with Raycast Target on.
@@ -33,7 +33,9 @@ public class TargetInteractable : MonoBehaviour, IInteractable
     }
 
     /// <summary>
-    /// Called by InputManager when the target is tapped. Logs the tap with the target's ID.
+    /// Called by InputManager when the target is tapped. Raises a UI Clicked event with subject Image,
+    /// tagged Target and carrying the target's ID, which the Game uses to hide it and the Audio system
+    /// to play the hit sound.
     /// </summary>
     public void OnInteraction()
     {

@@ -12,19 +12,22 @@ using SaffronLibrary.Prime.Systems.Contracts;
 /// Responsibilities:
 /// - Give the AudioManager Saffron Prime's audio tweener, which every playback goes through.
 /// - Pass Audio domain commands to the AudioManager.
-/// - Pass UI events, such as target and background taps, to the AudioManager, only once one exists in the scene.
+/// - Subscribe to UI events, such as target and background taps, and pass them to SaffronPrimeAudioManager.
 ///
 /// Usage:
 /// - Set it with SetPrimeSystems in SaffronPrimeInitializationManager.RegisterSystems, since Audio has no default.
-/// - Needs the project's AudioManager in the scene to play anything.
+/// - Needs SaffronPrimeAudioManager in the scene to play anything.
 /// </summary>
 public class SaffronPrimeAudioFlowController : AudioFlowController
 {
+    /// <summary>
+    /// The event bus, used to subscribe to UI events.
+    /// </summary>
     private EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
 
     /// <summary>
-    /// Runs the base initialization, which finds the AudioManager and subscribes to UI events,
-    /// then gives the AudioManager Saffron Prime's audio tweener.
+    /// Runs the base initialization, which finds the AudioManager, then gives it Saffron Prime's audio tweener
+    /// and subscribes to UI events.
     /// </summary>
     public override void Init()
     {
@@ -45,9 +48,9 @@ public class SaffronPrimeAudioFlowController : AudioFlowController
     }
 
     /// <summary>
-    /// Handles events for the audio system. Empty for now, and not yet subscribed to any domain.
+    /// Passes UI events to the AudioManager, if it's SaffronPrimeAudioManager, which plays the tap sounds.
     /// </summary>
-    /// <param name="e">The event to handle.</param>
+    /// <param name="e">The UI event to pass on.</param>
     public void OnEvent(Event e)
     {
         if(audioManager is SaffronPrimeAudioManager projectAudioManager)

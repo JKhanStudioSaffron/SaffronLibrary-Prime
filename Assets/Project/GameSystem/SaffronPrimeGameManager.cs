@@ -16,6 +16,7 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
 /// - Start each round, by resetting the score and round time and scheduling the target spawns.
+/// - Hide a target when it's tapped.
 ///
 /// Usage:
 /// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
@@ -124,7 +125,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Handles a UI event passed on by SaffronPrimeGameFlowController, such as a target or background tap.
+    /// Handles a UI event passed on by SaffronPrimeGameFlowController, routed by its verb.
+    /// Passes Clicked events on to HandleClicked, and ignores anything else.
     /// </summary>
     /// <param name="e">The event to handle.</param>
     public void ProcessEvent(Event e)
@@ -139,6 +141,11 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Handles a Clicked event, routed by its tag. Passes target taps on to HandleTargetClicked,
+    /// and ignores anything else, such as background taps or untagged clicks.
+    /// </summary>
+    /// <param name="e">The Clicked event to handle.</param>
     private void HandleClicked(Event e)
     {
         e.Params.TryGet(CoreParamKeys.Tag, out var tag);
@@ -151,6 +158,10 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Hides the tapped target, found by the ID the event carries. Does nothing if the event carries none.
+    /// </summary>
+    /// <param name="e">The Clicked event, carrying the target's ID.</param>
     private void HandleTargetClicked(Event e)
     {
         if (e.Params.TryGet(CoreParamKeys.ID, out var id))

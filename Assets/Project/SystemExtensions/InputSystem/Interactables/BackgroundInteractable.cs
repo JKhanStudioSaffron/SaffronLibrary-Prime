@@ -9,7 +9,7 @@ using SaffronLibrary.Prime.Systems.UI;
 /// Makes the background tappable, so a tap that hits no target is still reported, as a miss.
 ///
 /// Responsibilities:
-/// - React when InputManager reports a tap on the background. Logs the tap for now.
+/// - Raise a Clicked event tagged Background when InputManager reports a tap on the background.
 ///
 /// Usage:
 /// - Add it to a full-screen UI Image with Raycast Target on, drawn behind the targets.
@@ -18,7 +18,8 @@ using SaffronLibrary.Prime.Systems.UI;
 public class BackgroundInteractable : MonoBehaviour, IInteractable
 {
     /// <summary>
-    /// Called by InputManager when the background is tapped. Logs the tap.
+    /// Called by InputManager when the background is tapped. Raises a UI Clicked event with subject Image,
+    /// tagged Background, which the Audio system plays the miss sound for.
     /// </summary>
     public void OnInteraction()
     {

@@ -13,6 +13,9 @@ public static class SaffronPrimeUIConstants
         public const string ResultsPanel = "ResultsPanel";
     }
 
+    /// <summary>
+    /// Tags carried by UI Clicked events, so listeners can tell what was tapped.
+    /// </summary>
     public static class Tag
     {
         public const string Target = "Target";

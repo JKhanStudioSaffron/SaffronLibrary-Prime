@@ -11,6 +11,7 @@ using UnityEngine;
 /// - Register itself with the Game system in Awake, so SaffronPrimeGameManager has it before SystemsReady is raised.
 /// - Create the pool's targets once, hidden, each with an ID matching its position in the pool.
 /// - Spawn a hidden target at a random position inside its area, when one is free.
+/// - Hide a target by its ID, freeing it to spawn again.
 ///
 /// Usage:
 /// - Add it to the Targets GameObject under the Canvas, and assign the target prefab and pool size in the Inspector.
@@ -128,6 +129,11 @@ public class TargetPool : MonoBehaviour
         return new Vector2(x, y);
     }
 
+    /// <summary>
+    /// Hides the target with the given ID, which frees it to be spawned again.
+    /// Called by SaffronPrimeGameManager when the target is tapped.
+    /// </summary>
+    /// <param name="id">The target's ID, its position in the pool.</param>
     public void HideTarget(int id)
     {
         targets[id].gameObject.SetActive(false);

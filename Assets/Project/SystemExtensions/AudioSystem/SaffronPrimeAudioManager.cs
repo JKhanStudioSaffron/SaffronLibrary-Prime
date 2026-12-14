@@ -10,10 +10,12 @@ using SaffronLibrary.Prime.Systems.UI;
 /// Responsibilities:
 /// - Provide the language key the base uses for localized clips.
 /// - Provide the volumes applied to the mixer at startup, and in place of saved volumes, since the game saves none.
+/// - Play the hit sound when a target is tapped, and the miss sound when the background is tapped.
 ///
 /// Usage:
 /// - Add it to a GameObject in the first scene, with an AudioMixerManager child assigned to its Audio Mixer field.
 /// - Only one is kept, and it persists across scenes.
+/// - Receives UI events from SaffronPrimeAudioFlowController.
 /// </summary>
 public class SaffronPrimeAudioManager : AudioManager
 {
@@ -44,6 +46,11 @@ public class SaffronPrimeAudioManager : AudioManager
         return new VolumeMix(0f, 0f, 0f);
     }
 
+    /// <summary>
+    /// Handles a UI event passed on by SaffronPrimeAudioFlowController, routed by its verb.
+    /// Plays a tap sound on Clicked, and ignores anything else.
+    /// </summary>
+    /// <param name="e">The UI event to handle.</param>
     public void ProcessEvent(Event e)
     {
         var verb = (UIEventVerb)e.Verb;
@@ -56,6 +63,11 @@ public class SaffronPrimeAudioManager : AudioManager
         }
     }
 
+    /// <summary>
+    /// Plays the sound for a tap, chosen by the event's tag. Plays the hit clip for a target and the miss clip
+    /// for the background, and ignores anything else, such as untagged clicks.
+    /// </summary>
+    /// <param name="e">The Clicked event, carrying the tag.</param>
     private void PlayTapSound(Event e)
     {
         e.Params.TryGet(CoreParamKeys.Tag, out var tag);
