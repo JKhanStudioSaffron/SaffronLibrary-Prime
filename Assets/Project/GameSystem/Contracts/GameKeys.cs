@@ -19,6 +19,9 @@ public static class GameKeys
     public static readonly ParamKey<int> Score =
         new(GameKeyNames.Score);
 
+    /// <summary>
+    /// Carries the target pool, sent by TargetPool in its Register command so the Game system can use it.
+    /// </summary>
     public static readonly ParamKey<TargetPool> TargetPool =
         new(GameKeyNames.TargetPool);
 }

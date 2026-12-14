@@ -19,5 +19,8 @@ public enum GameSubjects
     /// </summary>
     Score = 2,
 
+    /// <summary>
+    /// An object pool, a set of reusable objects created up front.
+    /// </summary>
     Pool = 3,
 }
