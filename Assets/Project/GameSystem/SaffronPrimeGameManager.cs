@@ -1,5 +1,6 @@
 using SaffronLibrary.Prime.Systems.Bus;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
+using SaffronLibrary.Prime.Systems.Scheduler;
 using SaffronLibrary.Prime.Systems.Signals;
 
 /// <summary>
@@ -44,6 +45,8 @@ public class SaffronPrimeGameManager
         targetPool.CreateTargets();
 
         BusUtility.Raise(new Signal(GameSignals.GameSystemReady));
+
+        ScheduleTargetSpawns();
     }
 
     /// <summary>
@@ -77,6 +80,23 @@ public class SaffronPrimeGameManager
     {
         if (cmd.Params.TryGet(GameKeys.TargetPool, out var pool))
             targetPool = pool;
+    }
+
+    private void ScheduleTargetSpawns()
+    {
+        var config = new Config(0f, SaffronPrimeGameConstants.SpawnInterval);
+        var metadata = new JobMetadata(config, keepRunning: HasTargetPool);
+        var job = new CallbackJob(metadata, targetPool.SpawnTarget);
+
+        SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Schedule, SchedulerSubject.Job)
+            .AddParam(SchedulerKeys.Job, job)
+            .BuildMessage()
+            .Send();
+    }
+
+    private bool HasTargetPool()
+    {
+        return targetPool != null;
     }
 
     /// <summary>

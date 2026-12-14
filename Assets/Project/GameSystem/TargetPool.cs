@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 using UnityEngine;
 
 /// <summary>
@@ -31,6 +32,8 @@ public class TargetPool : MonoBehaviour
     /// </summary>
     private readonly List<TargetInteractable> targets = new List<TargetInteractable>();
 
+    private RectTransform area => (RectTransform)transform;
+
     /// <summary>
     /// Registers this pool with the Game system with a Register command, carrying itself.
     /// Runs in Awake, after SaffronPrimeInitializationManager has created the buses, since its execution order runs it first.
@@ -60,5 +63,45 @@ public class TargetPool : MonoBehaviour
 
             targets.Add(target);
         }
+    }
+
+    public void SpawnTarget()
+    {
+        var target = FindHiddenTarget();
+
+        if (target != null)
+            ShowTargetAtRandomPosition(target);
+    }
+
+    private TargetInteractable FindHiddenTarget()
+    {
+        foreach (var target in targets)
+        {
+            var isHidden = target.gameObject.activeSelf == false;
+
+            if (isHidden)
+                return target;
+        }
+
+        return null;
+    }
+
+    private void ShowTargetAtRandomPosition(TargetInteractable target)
+    {
+        var targetRect = (RectTransform)target.transform;
+
+        targetRect.localPosition = GetRandomPosition(targetRect);
+        target.gameObject.SetActive(true);
+    }
+
+    private Vector2 GetRandomPosition(RectTransform targetRect)
+    {
+        var bounds = area.rect;
+        var halfSize = targetRect.rect.size / 2f;
+
+        var x = Random.Range(bounds.xMin + halfSize.x, bounds.xMax - halfSize.x);
+        var y = Random.Range(bounds.yMin + halfSize.y, bounds.yMax - halfSize.y);
+
+        return new Vector2(x, y);
     }
 }
