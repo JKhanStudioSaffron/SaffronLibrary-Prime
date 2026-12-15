@@ -1,5 +1,6 @@
-using SaffronLibrary.Prime.Systems.UI;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
+using SaffronLibrary.Prime.Systems.Queries;
+using SaffronLibrary.Prime.Systems.UI;
 
 /// <summary>
 /// Purpose:
@@ -33,12 +34,22 @@ public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
         switch (verb)
         {
             case UICommandVerb.Open:
-                Show();
+                Open();
                 break;
 
             case UICommandVerb.Close:
                 Hide();
                 break;
         }
+    }
+
+    private void Open()
+    {
+        var score = GameQueryMessageBuilder.Create(QueryVerb.Get, GameSubjects.Score)
+            .BuildMessage()
+            .AskFor(GameKeys.Score);
+
+        SetText(score.ToString());
+        Show();
     }
 }

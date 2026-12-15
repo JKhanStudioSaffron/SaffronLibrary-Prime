@@ -2,6 +2,8 @@ using SaffronLibrary.Prime.Systems.Bus;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 using SaffronLibrary.Prime.Systems.Contracts;
 using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.Queries;
+using SaffronLibrary.Prime.Systems.Queries.Interfaces;
 using SaffronLibrary.Prime.Systems.Scheduler;
 using SaffronLibrary.Prime.Systems.Signals;
 using SaffronLibrary.Prime.Systems.UI;
@@ -100,6 +102,24 @@ public class SaffronPrimeGameManager
     {
         if (cmd.Params.TryGet(GameKeys.TargetPool, out var pool))
             targetPool = pool;
+    }
+
+    public void ProcessQuery(IQuery query)
+    {
+        var verb = query.Verb;
+        query.Params.TryGet(GameKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case QueryVerb.Get:
+                switch (subject)
+                {
+                    case GameSubjects.Score:
+                        query.Result.Set(GameKeys.Score, scoreTracker.Score);
+                        break;
+                }
+                break;
+        }
     }
 
     /// <summary>
@@ -278,9 +298,20 @@ public class SaffronPrimeGameManager
         if (e.Params.TryGet(SchedulerKeys.JobMetadata, out var metadata)
             && (countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId))
         {
-            SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Cancel, SchedulerSubject.Job)
-                .BuildMessage()
-                .Send();
+            EndRound();
         }
+    }
+
+    private void EndRound()
+    {
+        SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Cancel, SchedulerSubject.Job)
+            .BuildMessage()
+            .Send();
+
+        UIRequestMessageBuilder.Create(UICommandVerb.Open, UISubjects.Panel)
+            .AddParam(CoreParamKeys.Key, SaffronPrimeUIConstants.RegistrationKey.ResultsPanel)
+            .BuildMessage()
+            .BuildRequest(UIRequestVerb.Open)
+            .Send();
     }
 }
