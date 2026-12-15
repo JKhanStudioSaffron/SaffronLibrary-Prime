@@ -8,12 +8,14 @@ using SaffronLibrary.Prime.Systems.UI;
 ///
 /// Responsibilities:
 /// - Register with the UI system under its ResultsPanel registration key, so UI commands carrying that key reach it.
-/// - Open and close its panel on UI Open and Close commands.
+/// - Open its panel on a UI Open command, asking the Game for the final score and showing it.
+/// - Close its panel on a UI Close command.
 ///
 /// Usage:
 /// - Add it to a GameObject under the Canvas, and keep that GameObject active so it registers in Start.
 /// - Assign its CanvasGroup and final score text in the Inspector, through PanelUIManager's fields.
-/// - Needs no coordinator, since it only opens and closes its panel.
+/// - Opened by the Game's request when a round ends, which the UI flow controller turns into an Open command.
+/// - Needs no coordinator, since it only reads the score once when it opens and keeps no logic of its own.
 /// </summary>
 public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
 {
@@ -43,6 +45,9 @@ public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
         }
     }
 
+    /// <summary>
+    /// Asks the Game for the final score with a Get Score query, shows it as the panel's text, then shows the panel.
+    /// </summary>
     private void Open()
     {
         var score = GameQueryMessageBuilder.Create(QueryVerb.Get, GameSubjects.Score)

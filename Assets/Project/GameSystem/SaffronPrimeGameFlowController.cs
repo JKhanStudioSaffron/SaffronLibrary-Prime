@@ -6,6 +6,8 @@ using SaffronLibrary.Prime.Systems.Bus.Signals;
 using SaffronLibrary.Prime.Systems.Signals;
 using SaffronLibrary.Prime.Systems.Commands.Interfaces;
 using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.Bus.Queries;
+using SaffronLibrary.Prime.Systems.Queries.Interfaces;
 
 /// <summary>
 /// Purpose:
@@ -13,6 +15,7 @@ using SaffronLibrary.Prime.Systems.Events;
 ///
 /// Responsibilities:
 /// - Own Domain.Game, so Game commands are routed to it, and pass them to SaffronPrimeGameManager.
+/// - Register as the Game domain's query handler, and pass Game queries, such as for the score, to SaffronPrimeGameManager.
 /// - Subscribe to UI events, such as target and background taps, and pass them to SaffronPrimeGameManager.
 /// - Subscribe to Scheduler events, such as a job ending, and pass them to SaffronPrimeGameManager.
 /// - Run SaffronPrimeGameManager.InitializeGame once the SystemsReady signal is raised.
@@ -41,13 +44,19 @@ public class SaffronPrimeGameFlowController : FlowController
     private SignalBus signalBus => ServiceLocator.GetBusRegistry().SignalBus;
 
     /// <summary>
+    /// The active QueryBus, resolved from the service locator on each access.
+    /// Used to register as the Game domain's query handler.
+    /// </summary>
+    private QueryBus queryBus => ServiceLocator.GetBusRegistry().QueryBus;
+
+    /// <summary>
     /// The game manager that coordinates the Game system, created with this controller.
     /// </summary>
     private readonly SaffronPrimeGameManager gameManager = new SaffronPrimeGameManager();
 
     /// <summary>
     /// Runs the base initialization that registers for Game commands, subscribes to UI and Scheduler events,
-    /// and wires the SystemsReady signal to SaffronPrimeGameManager.InitializeGame.
+    /// registers as the Game domain's query handler, and wires the SystemsReady signal to SaffronPrimeGameManager.InitializeGame.
     /// </summary>
     public override void Init()
     {
@@ -55,6 +64,8 @@ public class SaffronPrimeGameFlowController : FlowController
 
         eventBus.Register(Domain.UI, OnEvent);
         eventBus.Register(Domain.Scheduler, OnEvent);
+
+        queryBus.Register(Domain, OnQuery);
 
         signalBus.WhenRaised(SaffronLibrarySignals.SystemsReady, gameManager.InitializeGame);
     }
@@ -75,5 +86,14 @@ public class SaffronPrimeGameFlowController : FlowController
     private void OnEvent(Event e)
     {
         gameManager.ProcessEvent(e);
+    }
+
+    /// <summary>
+    /// Passes a Game domain query to SaffronPrimeGameManager, which answers it.
+    /// </summary>
+    /// <param name="query">The query to pass on.</param>
+    private void OnQuery(IQuery query)
+    {
+        gameManager.ProcessQuery(query);
     }
 }
