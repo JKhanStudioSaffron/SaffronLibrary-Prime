@@ -1,4 +1,6 @@
 using SaffronLibrary.Prime.Systems.Contracts;
+using SaffronLibrary.Prime.Systems.Events;
+using SaffronLibrary.Prime.Systems.Scheduler;
 
 /// <summary>
 /// Purpose:
@@ -19,28 +21,93 @@ public class TimerPanelCoordinator : PanelCoordinator<TimerPanelUIManager>
     /// </summary>
     private readonly TimerPanelLogicManager logicManager = new TimerPanelLogicManager();
 
-    /// <summary>
-    /// Listens to Scheduler events, where the countdown ticks are raised.
-    /// </summary>
-    protected override Domain EventDomain => Domain.Scheduler;
-
-    /// <summary>
-    /// Resets the time to the full round length and displays it, then shows the panel through the base.
-    /// </summary>
-    protected override void OnGameReady()
+    protected override void Awake()
     {
-        logicManager.Reset();
+        base.Awake();
 
-        uiManager.SetText(logicManager.GetTimeText());
-
-        base.OnGameReady();
+        eventBus.Register(Domain.Game, OnEvent);
+        eventBus.Register(Domain.Scheduler, OnEvent);
     }
 
     /// <summary>
     /// Handles a Scheduler event. Does nothing yet, since countdown ticks aren't handled until the round countdown is added.
     /// </summary>
     /// <param name="e">The Scheduler event to handle.</param>
-    protected override void OnEvent(SaffronLibrary.Prime.Systems.Events.Event e)
+    private void OnEvent(Event e)
     {
+        var domain = e.TargetDomain;
+
+        switch (domain) 
+        {
+            case Domain.Game:
+                HandleGameEvent(e);
+                break; 
+            
+            case Domain.Scheduler:
+                HandleSchedulerEvent(e);
+                break;
+        }
+    }
+
+    private void HandleGameEvent(Event e)
+    {
+        var verb = (GameEventVerb)e.Verb;
+        e.Params.TryGet(GameKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case GameEventVerb.Started:
+                switch (subject)
+                {
+                    case GameSubjects.Round:
+                        StartCountdown(e);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void StartCountdown(Event e)
+    {
+        if (e.Params.TryGet(CoreParamKeys.CorrelationId, out var correlationId))
+        {
+            logicManager.StartCountdown(correlationId);
+
+            uiManager.SetText(logicManager.GetTimeText());
+        }
+    }
+
+    private void HandleSchedulerEvent(Event e)
+    {
+        var verb = (SchedulerEventVerb)e.Verb;
+        e.Params.TryGet(SchedulerKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case SchedulerEventVerb.Ticked:
+                switch (subject)
+                {
+                    case SchedulerSubject.Timer:
+                        HandleTimerTicked(e);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void HandleTimerTicked(Event e)
+    {
+        if (e.Params.TryGet(SchedulerKeys.JobMetadata, out var metadata) && logicManager.IsCountdownJob(metadata))
+        {
+            logicManager.CountDown();
+
+            uiManager.SetText(logicManager.GetTimeText());
+        }
+    }
+
+    private void OnDestroy()
+    {
+        eventBus.Unsubscribe(Domain.Game, OnEvent);
+        eventBus.Unsubscribe(Domain.Scheduler, OnEvent);
     }
 }

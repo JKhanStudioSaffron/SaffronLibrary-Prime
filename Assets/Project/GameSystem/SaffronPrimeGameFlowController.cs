@@ -53,6 +53,7 @@ public class SaffronPrimeGameFlowController : FlowController
         base.Init();
 
         eventBus.Register(Domain.UI, OnEvent);
+        eventBus.Register(Domain.Scheduler, OnEvent);
 
         signalBus.WhenRaised(SaffronLibrarySignals.SystemsReady, gameManager.InitializeGame);
     }

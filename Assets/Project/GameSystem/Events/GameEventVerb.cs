@@ -13,4 +13,8 @@ public enum GameEventVerb
     /// Something was updated, such as the score, given by the event's subject.
     /// </summary>
     Updated = 1,
+
+    Started = 2,
+
+    Ended = 3,
 }

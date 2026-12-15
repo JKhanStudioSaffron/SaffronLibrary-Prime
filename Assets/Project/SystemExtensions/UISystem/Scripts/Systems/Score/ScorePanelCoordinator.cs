@@ -20,10 +20,11 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
     /// </summary>
     private readonly ScorePanelLogicManager logicManager = new ScorePanelLogicManager();
 
-    /// <summary>
-    /// Listens to Game events, where score updates are raised.
-    /// </summary>
-    protected override Domain EventDomain => Domain.Game;
+    protected override void Awake()
+    {
+        base.Awake();
+        eventBus.Register(Domain.Game, OnEvent);
+    }
 
     /// <summary>
     /// Displays the starting score, then shows the panel through the base.
@@ -39,7 +40,7 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
     /// Handles a Game event, routed by its verb and subject. Shows the new score on a score update, and ignores anything else.
     /// </summary>
     /// <param name="e">The Game event to handle.</param>
-    protected override void OnEvent(Event e)
+    private void OnEvent(Event e)
     {
         var verb = (GameEventVerb)e.Verb;
         e.Params.TryGet(GameKeys.Subject, out var subject);
@@ -69,5 +70,10 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
 
             uiManager.SetText(logicManager.GetScoreText());
         }
+    }
+
+    private void OnDestroy()
+    {
+        eventBus.Unsubscribe(Domain.Game, OnEvent);
     }
 }

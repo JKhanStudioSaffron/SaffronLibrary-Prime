@@ -36,6 +36,8 @@ public class SaffronPrimeGameManager
     /// </summary>
     private TargetPool targetPool;
 
+    private int? countdownCorrelationId;
+
     /// <summary>
     /// Initializes the game once the SystemsReady signal is raised. Creates the pool's targets,
     /// raises GameSystemReady so other systems know the Game is ready, then starts the first round.
@@ -57,6 +59,7 @@ public class SaffronPrimeGameManager
         scoreTracker.Reset();
 
         ScheduleTargetSpawns();
+        ScheduleCountdown();
     }
 
     /// <summary>
@@ -98,12 +101,45 @@ public class SaffronPrimeGameManager
     /// </summary>
     private void ScheduleTargetSpawns()
     {
-        var config = new Config(0f, SaffronPrimeGameConstants.SpawnInterval);
-        var metadata = new JobMetadata(config, keepRunning: HasTargetPool);
-        var job = new CallbackJob(metadata, targetPool.SpawnTarget);
+        var job = CallbackJobBuilder.Create(targetPool.SpawnTarget)
+            .Every(SaffronPrimeGameConstants.SpawnInterval)
+            .WhileAlive(HasTargetPool)
+            .Build();
 
         SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Schedule, SchedulerSubject.Job)
             .AddParam(SchedulerKeys.Job, job)
+            .BuildMessage()
+            .Send();
+    }
+
+    private void ScheduleCountdown()
+    {
+        var job = CallbackJobBuilder.Create()
+            .Every(SaffronPrimeGameConstants.CountdownInterval, SaffronPrimeGameConstants.RoundTime)
+            .WhileAlive(HasTargetPool)
+            .OnStarted(RaiseRoundStarted)
+            .OnEnded(RaiseRoundEnded)
+            .Build();
+
+        countdownCorrelationId = job.JobMetaData.CorrelationId;
+
+        SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Schedule, SchedulerSubject.Job)
+            .AddParam(SchedulerKeys.Job, job)
+            .BuildMessage()
+            .Send();
+    }
+
+    private void RaiseRoundStarted()
+    {
+        GameEventMessageBuilder.Create(GameEventVerb.Started, GameSubjects.Round)
+            .AddParam(CoreParamKeys.CorrelationId, countdownCorrelationId.Value)
+            .BuildMessage()
+            .Send();
+    }
+
+    private void RaiseRoundEnded()
+    {
+        GameEventMessageBuilder.Create(GameEventVerb.Ended, GameSubjects.Round)
             .BuildMessage()
             .Send();
     }
@@ -124,6 +160,20 @@ public class SaffronPrimeGameManager
     /// </summary>
     /// <param name="e">The event to handle.</param>
     public void ProcessEvent(Event e)
+    {
+        switch (e.TargetDomain)
+        {
+            case Domain.UI:
+                ProcessUIEvent(e);
+                break;
+
+            case Domain.Scheduler:
+                ProcessSchedulerEvent(e);
+                break;
+        }
+    }
+
+    private void ProcessUIEvent(Event e)
     {
         var verb = (UIEventVerb)e.Verb;
 
@@ -163,18 +213,44 @@ public class SaffronPrimeGameManager
         {
             targetPool.HideTarget(id);
             scoreTracker.AddPoint();
-            AnnounceScoreUpdate();
+
+            GameEventMessageBuilder.Create(GameEventVerb.Updated, GameSubjects.Score)
+                .AddParam(GameKeys.Score, scoreTracker.Score)
+                .BuildMessage()
+                .Send();
         }
     }
 
-    /// <summary>
-    /// Raises a Game Updated event with subject Score, carrying the current score, so the score panel can show it.
-    /// </summary>
-    private void AnnounceScoreUpdate()
+    private void ProcessSchedulerEvent(Event e)
     {
-        GameEventMessageBuilder.Create(GameEventVerb.Updated, GameSubjects.Score)
-            .AddParam(GameKeys.Score, scoreTracker.Score)
-            .BuildMessage()
-            .Send();
+        var verb = (SchedulerEventVerb)e.Verb;
+        e.Params.TryGet(SchedulerKeys.Subject, out var subject);
+
+        switch (verb)
+        {
+            case SchedulerEventVerb.Ended:
+                switch (subject)
+                {
+                    case SchedulerSubject.Job:
+                        HandleJobEnded(e);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void HandleJobEnded(Event e)
+    {
+        if (e.Params.TryGet(SchedulerKeys.JobMetadata, out var metadata) && HasCountdownCorrelationId(metadata)) 
+        {
+            SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Cancel, SchedulerSubject.Job)
+                .BuildMessage()
+                .Send();
+        }
+    }
+
+    private bool HasCountdownCorrelationId(JobMetadata metadata)
+    {
+        return countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId;
     }
 }

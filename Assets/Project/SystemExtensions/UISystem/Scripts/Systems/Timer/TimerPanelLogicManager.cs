@@ -1,3 +1,5 @@
+using SaffronLibrary.Prime.Systems.Scheduler;
+
 /// <summary>
 /// Purpose:
 /// Holds the timer panel's logic, kept apart from its display so TimerPanelUIManager stays display only.
@@ -18,12 +20,22 @@ public class TimerPanelLogicManager
     /// </summary>
     private int timeLeft;
 
-    /// <summary>
-    /// Resets the time left to the full round length.
-    /// </summary>
-    public void Reset()
+    private int? countdownCorrelationId;
+
+    public void StartCountdown(int correlationId)
     {
+        countdownCorrelationId = correlationId;
         timeLeft = SaffronPrimeGameConstants.RoundTime;
+    }
+
+    public bool IsCountdownJob(JobMetadata metadata)
+    {
+        return countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId;
+    }
+
+    public void CountDown()
+    {
+        timeLeft--;
     }
 
     /// <summary>

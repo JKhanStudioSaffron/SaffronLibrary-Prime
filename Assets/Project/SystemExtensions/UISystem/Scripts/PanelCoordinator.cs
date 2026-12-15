@@ -31,7 +31,7 @@ public abstract class PanelCoordinator<TUIManager> : MonoBehaviour where TUIMana
     /// The active EventBus, resolved from the service locator on each access.
     /// Used to subscribe to the panel's event domain.
     /// </summary>
-    private EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
+    protected EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
 
     /// <summary>
     /// The active SignalBus, resolved from the service locator on each access.
@@ -39,28 +39,14 @@ public abstract class PanelCoordinator<TUIManager> : MonoBehaviour where TUIMana
     /// </summary>
     private SignalBus signalBus => ServiceLocator.GetBusRegistry().SignalBus;
 
-    /// <summary>
-    /// The domain whose events this panel listens to. Implemented by each subclass.
-    /// </summary>
-    protected abstract Domain EventDomain { get; }
 
     /// <summary>
     /// Waits for GameSystemReady, and subscribes to the panel's event domain.
     /// Runs in Awake rather than Start, so it subscribes before the InitializationManager's Start raises the Game's first messages.
     /// </summary>
-    private void Awake()
+    protected virtual void Awake()
     {
         signalBus.WhenRaised(GameSignals.GameSystemReady, OnGameReady);
-
-        eventBus.Register(EventDomain, OnEvent);
-    }
-
-    /// <summary>
-    /// Unsubscribes from the panel's event domain, so the bus stops calling a destroyed coordinator.
-    /// </summary>
-    private void OnDestroy()
-    {
-        eventBus.Unsubscribe(EventDomain, OnEvent);
     }
 
     /// <summary>
@@ -71,10 +57,4 @@ public abstract class PanelCoordinator<TUIManager> : MonoBehaviour where TUIMana
     {
         uiManager.Show();
     }
-
-    /// <summary>
-    /// Handles an event from the panel's event domain. Implemented by each subclass.
-    /// </summary>
-    /// <param name="e">The event to handle.</param>
-    protected abstract void OnEvent(SaffronLibrary.Prime.Systems.Events.Event e);
 }
