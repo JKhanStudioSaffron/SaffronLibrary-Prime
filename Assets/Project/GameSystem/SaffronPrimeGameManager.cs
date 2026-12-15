@@ -15,13 +15,16 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Hold the ScoreTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
-/// - Start each round, by resetting the score and scheduling the target spawns.
+/// - Start each round, by resetting the score and scheduling the target spawns and the round countdown.
+/// - Raise the round's Started and Ended events from the countdown's start and end actions.
+/// - End the round when the Scheduler reports the countdown has ended, by cancelling the scheduled jobs.
 /// - When a target is tapped, hide it, add a point and announce the new score.
 ///
 /// Usage:
-/// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI event and the SystemsReady signal.
+/// - Created by SaffronPrimeGameFlowController, which calls it for every Game command, UI and Scheduler event, and the SystemsReady signal.
 /// - Relies on the target pool registering before SystemsReady, which SaffronPrimeInitializationManager's execution order guarantees.
 /// - Holds no game rules itself. Those live in ScoreTracker and the pool.
+/// - Time belongs to the Scheduler. The Game only recognizes its countdown by correlation ID and reacts when it ends.
 /// - Not a MonoBehaviour, so it isn't attached to a GameObject.
 /// </summary>
 public class SaffronPrimeGameManager
@@ -36,6 +39,10 @@ public class SaffronPrimeGameManager
     /// </summary>
     private TargetPool targetPool;
 
+    /// <summary>
+    /// The correlation ID of the current round's countdown job, kept when the job is built,
+    /// so the Game can recognize the countdown in Scheduler events.
+    /// </summary>
     private int? countdownCorrelationId;
 
     /// <summary>
@@ -52,7 +59,7 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Starts a round. Resets the score, then schedules the target spawns.
+    /// Starts a round. Resets the score, then schedules the target spawns and the round countdown.
     /// </summary>
     private void StartRound()
     {
@@ -112,6 +119,11 @@ public class SaffronPrimeGameManager
             .Send();
     }
 
+    /// <summary>
+    /// Asks the Scheduler to run the round countdown, a job with no work of its own that runs every
+    /// CountdownInterval seconds, RoundTime times. Its start and end actions raise the round's Started and Ended events.
+    /// Keeps the job's correlation ID before scheduling it, so the Game can recognize it when it ends.
+    /// </summary>
     private void ScheduleCountdown()
     {
         var job = CallbackJobBuilder.Create()
@@ -129,6 +141,10 @@ public class SaffronPrimeGameManager
             .Send();
     }
 
+    /// <summary>
+    /// Raises a Game Started event with subject Round, carrying the countdown's correlation ID,
+    /// so listeners such as the timer panel can follow the countdown's ticks. Run by the countdown's start action.
+    /// </summary>
     private void RaiseRoundStarted()
     {
         GameEventMessageBuilder.Create(GameEventVerb.Started, GameSubjects.Round)
@@ -137,6 +153,10 @@ public class SaffronPrimeGameManager
             .Send();
     }
 
+    /// <summary>
+    /// Raises a Game Ended event with subject Round, for other systems to react to the round ending.
+    /// Run by the countdown's end action.
+    /// </summary>
     private void RaiseRoundEnded()
     {
         GameEventMessageBuilder.Create(GameEventVerb.Ended, GameSubjects.Round)
@@ -145,8 +165,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Returns true while the target pool exists. Used as the spawn job's KeepRunning condition,
-    /// so the Scheduler removes the job once the pool is destroyed, such as when the scene unloads.
+    /// Returns true while the target pool exists. Used as the spawn and countdown jobs' KeepRunning condition,
+    /// so the Scheduler removes them once the pool is destroyed, such as when the scene unloads.
     /// </summary>
     /// <returns>True if the target pool still exists, false once it's destroyed.</returns>
     private bool HasTargetPool()
@@ -155,8 +175,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Handles a UI event passed on by SaffronPrimeGameFlowController, routed by its verb.
-    /// Passes Clicked events on to HandleClicked, and ignores anything else.
+    /// Handles an event passed on by SaffronPrimeGameFlowController, routed by its domain.
+    /// Passes UI events to ProcessUIEvent and Scheduler events to ProcessSchedulerEvent.
     /// </summary>
     /// <param name="e">The event to handle.</param>
     public void ProcessEvent(Event e)
@@ -173,6 +193,10 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Handles a UI event, routed by its verb. Passes Clicked events on to HandleClicked, and ignores anything else.
+    /// </summary>
+    /// <param name="e">The UI event to handle.</param>
     private void ProcessUIEvent(Event e)
     {
         var verb = (UIEventVerb)e.Verb;
@@ -203,8 +227,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Hides the tapped target, found by the ID the event carries, adds a point and announces the new score.
-    /// Does nothing if the event carries no ID.
+    /// Hides the tapped target, found by the ID the event carries, adds a point and announces the new score
+    /// with a Game Updated event with subject Score. Does nothing if the event carries no ID.
     /// </summary>
     /// <param name="e">The Clicked event, carrying the target's ID.</param>
     private void HandleTargetClicked(Event e)
@@ -221,6 +245,11 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Handles a Scheduler event, routed by its verb and subject. Passes a job's Ended event on to HandleJobEnded,
+    /// and ignores anything else.
+    /// </summary>
+    /// <param name="e">The Scheduler event to handle.</param>
     private void ProcessSchedulerEvent(Event e)
     {
         var verb = (SchedulerEventVerb)e.Verb;
@@ -239,18 +268,19 @@ public class SaffronPrimeGameManager
         }
     }
 
+    /// <summary>
+    /// Ends the round when the job that ended carries the round countdown's correlation ID, by cancelling
+    /// every scheduled job, which stops the target spawns. Ignores any other job ending.
+    /// </summary>
+    /// <param name="e">The Ended event, carrying the job's metadata.</param>
     private void HandleJobEnded(Event e)
     {
-        if (e.Params.TryGet(SchedulerKeys.JobMetadata, out var metadata) && HasCountdownCorrelationId(metadata)) 
+        if (e.Params.TryGet(SchedulerKeys.JobMetadata, out var metadata)
+            && (countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId))
         {
             SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Cancel, SchedulerSubject.Job)
                 .BuildMessage()
                 .Send();
         }
-    }
-
-    private bool HasCountdownCorrelationId(JobMetadata metadata)
-    {
-        return countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId;
     }
 }

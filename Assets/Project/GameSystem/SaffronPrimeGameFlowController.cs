@@ -14,6 +14,7 @@ using SaffronLibrary.Prime.Systems.Events;
 /// Responsibilities:
 /// - Own Domain.Game, so Game commands are routed to it, and pass them to SaffronPrimeGameManager.
 /// - Subscribe to UI events, such as target and background taps, and pass them to SaffronPrimeGameManager.
+/// - Subscribe to Scheduler events, such as a job ending, and pass them to SaffronPrimeGameManager.
 /// - Run SaffronPrimeGameManager.InitializeGame once the SystemsReady signal is raised.
 ///
 /// Usage:
@@ -29,7 +30,7 @@ public class SaffronPrimeGameFlowController : FlowController
 
     /// <summary>
     /// The active EventBus, resolved from the service locator on each access.
-    /// Used to subscribe to UI events.
+    /// Used to subscribe to UI and Scheduler events.
     /// </summary>
     private EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
 
@@ -45,7 +46,7 @@ public class SaffronPrimeGameFlowController : FlowController
     private readonly SaffronPrimeGameManager gameManager = new SaffronPrimeGameManager();
 
     /// <summary>
-    /// Runs the base initialization that registers for Game commands, subscribes to UI events,
+    /// Runs the base initialization that registers for Game commands, subscribes to UI and Scheduler events,
     /// and wires the SystemsReady signal to SaffronPrimeGameManager.InitializeGame.
     /// </summary>
     public override void Init()
@@ -68,7 +69,7 @@ public class SaffronPrimeGameFlowController : FlowController
     }
 
     /// <summary>
-    /// Passes a UI event to SaffronPrimeGameManager.
+    /// Passes a UI or Scheduler event to SaffronPrimeGameManager.
     /// </summary>
     /// <param name="e">The event to pass on.</param>
     private void OnEvent(Event e)

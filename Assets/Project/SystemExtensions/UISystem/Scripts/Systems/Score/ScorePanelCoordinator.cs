@@ -11,7 +11,7 @@ using SaffronLibrary.Prime.Systems.Events;
 ///
 /// Usage:
 /// - Add it to the same GameObject as ScorePanelUIManager, and assign that component to its UI Manager field.
-/// - Subscribes to its messages through PanelCoordinator, so it isn't registered with any flow controller.
+/// - Subscribes to Game events itself in Awake, so it isn't registered with any flow controller.
 /// </summary>
 public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
 {
@@ -20,6 +20,9 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
     /// </summary>
     private readonly ScorePanelLogicManager logicManager = new ScorePanelLogicManager();
 
+    /// <summary>
+    /// Runs the base setup, then subscribes to Game events, where score updates are raised.
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
@@ -72,6 +75,9 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
         }
     }
 
+    /// <summary>
+    /// Unsubscribes from Game events when the panel is destroyed.
+    /// </summary>
     private void OnDestroy()
     {
         eventBus.Unsubscribe(Domain.Game, OnEvent);

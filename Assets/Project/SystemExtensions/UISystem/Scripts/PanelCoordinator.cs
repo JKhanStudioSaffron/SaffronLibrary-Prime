@@ -12,10 +12,11 @@ using SaffronLibrary.Prime.Systems.Bus.Signals;
 /// Responsibilities:
 /// - Hold the coordinator's panel UI manager, assigned in the Inspector.
 /// - Show the panel once the Game is ready.
-/// - Subscribe to the panel's event domain, pass its events to the subclass, and unsubscribe when destroyed.
+/// - Give subclasses the event bus, so each can subscribe to the events its panel needs.
 ///
 /// Usage:
-/// - Extend it once per panel, with that panel's UI manager type. Return the domain the panel listens to from EventDomain, and handle its events in OnEvent.
+/// - Extend it once per panel, with that panel's UI manager type.
+/// - Override Awake to subscribe to the panel's events, calling the base first, and unsubscribe them in OnDestroy.
 /// - Override OnGameReady to set the panel's starting value, then call the base to show it.
 /// - Add the subclass to the same GameObject as its panel's UI manager, and assign that component to its UI Manager field.
 /// </summary>
@@ -29,7 +30,7 @@ public abstract class PanelCoordinator<TUIManager> : MonoBehaviour where TUIMana
 
     /// <summary>
     /// The active EventBus, resolved from the service locator on each access.
-    /// Used to subscribe to the panel's event domain.
+    /// Used by subclasses to subscribe to their panel's events.
     /// </summary>
     protected EventBus eventBus => ServiceLocator.GetBusRegistry().EventBus;
 
@@ -39,10 +40,9 @@ public abstract class PanelCoordinator<TUIManager> : MonoBehaviour where TUIMana
     /// </summary>
     private SignalBus signalBus => ServiceLocator.GetBusRegistry().SignalBus;
 
-
     /// <summary>
-    /// Waits for GameSystemReady, and subscribes to the panel's event domain.
-    /// Runs in Awake rather than Start, so it subscribes before the InitializationManager's Start raises the Game's first messages.
+    /// Waits for GameSystemReady. Subclasses override it to subscribe to their panel's events, calling the base first.
+    /// Runs in Awake rather than Start, so panels subscribe before the InitializationManager's Start raises the Game's first messages.
     /// </summary>
     protected virtual void Awake()
     {

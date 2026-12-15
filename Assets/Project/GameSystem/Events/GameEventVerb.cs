@@ -14,7 +14,13 @@ public enum GameEventVerb
     /// </summary>
     Updated = 1,
 
+    /// <summary>
+    /// Something started, such as a round, given by the event's subject.
+    /// </summary>
     Started = 2,
 
+    /// <summary>
+    /// Something ended, such as a round, given by the event's subject.
+    /// </summary>
     Ended = 3,
 }

@@ -5,8 +5,8 @@ using SaffronLibrary.Prime.Systems.Scheduler;
 /// Holds the timer panel's logic, kept apart from its display so TimerPanelUIManager stays display only.
 ///
 /// Responsibilities:
-/// - Hold the time left in the round, reset it to the full round length, and lower it by one for each countdown tick.
-/// - Ignore ticks from any Scheduler job other than the round's countdown job.
+/// - Hold the time left in the round, set it to the full round length when a countdown starts, and lower it by one for each countdown tick.
+/// - Keep the round countdown's correlation ID, and say whether a Scheduler job is that countdown.
 /// - Format the time left as the text the panel displays.
 ///
 /// Usage:
@@ -20,19 +20,34 @@ public class TimerPanelLogicManager
     /// </summary>
     private int timeLeft;
 
+    /// <summary>
+    /// The correlation ID of the round's countdown job, set when the round starts. Null before the first round starts.
+    /// </summary>
     private int? countdownCorrelationId;
 
+    /// <summary>
+    /// Starts a countdown, keeping the countdown's correlation ID and setting the time left to the full round length.
+    /// </summary>
+    /// <param name="correlationId">The correlation ID of the round's countdown job.</param>
     public void StartCountdown(int correlationId)
     {
         countdownCorrelationId = correlationId;
         timeLeft = SaffronPrimeGameConstants.RoundTime;
     }
 
-    public bool IsCountdownJob(JobMetadata metadata)
+    /// <summary>
+    /// Returns whether a job's metadata carries the round countdown's correlation ID.
+    /// </summary>
+    /// <param name="metadata">The metadata of the job that ticked.</param>
+    /// <returns>True if the job is the round's countdown, false otherwise or before a countdown has started.</returns>
+    public bool HasCountdownCorrelationId(JobMetadata metadata)
     {
         return countdownCorrelationId.HasValue && metadata.CorrelationId == countdownCorrelationId;
     }
 
+    /// <summary>
+    /// Lowers the time left by one second, for one countdown tick.
+    /// </summary>
     public void CountDown()
     {
         timeLeft--;
