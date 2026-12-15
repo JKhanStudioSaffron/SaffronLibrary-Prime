@@ -75,11 +75,11 @@ public class SaffronPrimeAudioManager : AudioManager
         switch (tag)
         {
             case SaffronPrimeUIConstants.Tag.Target:
-                AudioCommandFactory.PlayClip(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Hit); //Replace with Protected base call
+                PlaySFX(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Hit);
                 break;
 
             case SaffronPrimeUIConstants.Tag.Background:
-                AudioCommandFactory.PlayClip(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Miss); //Replace with Protected base call
+                PlaySFX(SaffronPrimeAudioClipDataRegistry.ProjectInstance.Miss);
                 break;
         }
     }

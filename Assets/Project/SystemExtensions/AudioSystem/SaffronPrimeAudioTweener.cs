@@ -38,7 +38,6 @@ public class SaffronPrimeAudioTweener : IAudioTweener
     /// Does nothing, since this tweener's fades finish immediately and there is never one in progress to stop.
     /// </summary>
     /// <param name="source">The source whose fade would be stopped.</param>
-    public void Kill(AudioSource source)
-    {
-    }
+    /// <returns>Always false, since there is never a fade to stop.</returns>
+    public bool Kill(AudioSource source) => false;
 }

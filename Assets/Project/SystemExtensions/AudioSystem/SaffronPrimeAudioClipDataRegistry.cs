@@ -32,12 +32,12 @@ public class SaffronPrimeAudioClipDataRegistry : AudioClipDataRegistry
     /// <summary>
     /// The Hit clip definition.
     /// </summary>
-    public IDefinition Hit => hit;
+    public AudioClipDefinition Hit => hit;
 
     /// <summary>
     /// The Miss clip definition.
     /// </summary>
-    public IDefinition Miss => miss;
+    public AudioClipDefinition Miss => miss;
 
     /// <summary>
     /// The registry asset, cast to Saffron Prime's registry type. Null if no registry asset is in Resources.
