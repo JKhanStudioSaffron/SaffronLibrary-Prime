@@ -93,6 +93,15 @@ public class SaffronPrimeGameManager
                         break;
                 }
                 break;
+
+            case GameCommandVerb.Restart:
+                switch (subject)
+                {
+                    case GameSubjects.Round:
+                        StartRound();
+                        break;
+                }
+                break;
         }
     }
 
@@ -315,6 +324,8 @@ public class SaffronPrimeGameManager
     /// </summary>
     private void EndRound()
     {
+        targetPool.HideTargets();
+
         SchedulerCommandMessageBuilder.Create(SchedulerCommandVerbs.Cancel, SchedulerSubject.Job)
             .BuildMessage()
             .Send();

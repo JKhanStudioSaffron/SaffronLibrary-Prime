@@ -34,4 +34,9 @@ public class ScorePanelLogicManager
     {
         return score.ToString();
     }
+
+    public void Reset()
+    {
+        score = 0;
+    }
 }

@@ -58,7 +58,23 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
                         break;
                 }
                 break;
+
+            case GameEventVerb.Started:
+                switch (subject)
+                {
+                    case GameSubjects.Round:
+                        ResetScore();
+                        break;
+                }
+                break;
         }
+    }
+
+    private void ResetScore()
+    {
+        logicManager.Reset();
+
+        uiManager.SetText(logicManager.GetScoreText());
     }
 
     /// <summary>

@@ -57,4 +57,13 @@ public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
         SetText(score.ToString());
         Show();
     }
+
+    public void OnClick_Restart()
+    {
+        Hide();
+
+        GameCommandMessageBuilder.Create(GameCommandVerb.Restart, GameSubjects.Round)
+            .BuildMessage()
+            .Send();
+    }
 }

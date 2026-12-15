@@ -70,6 +70,12 @@ public class TargetPool : MonoBehaviour
         }
     }
 
+    public void HideTargets()
+    {
+        foreach (var target in targets)
+            target.gameObject.SetActive(false);
+    }
+
     /// <summary>
     /// Shows a hidden target at a random position inside the area. Does nothing if every target is already showing.
     /// Called by the Scheduler's spawn job, every SpawnInterval seconds.
