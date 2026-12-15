@@ -7,6 +7,7 @@ using SaffronLibrary.Prime.Systems.Events;
 ///
 /// Responsibilities:
 /// - Show the score panel with its starting score once the Game is ready.
+/// - Reset the shown score to 0 whenever a round starts, so a new round doesn't show the last round's score.
 /// - Receive score updates from the Game, store them in ScorePanelLogicManager, and display its text on ScorePanelUIManager.
 ///
 /// Usage:
@@ -21,7 +22,7 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
     private readonly ScorePanelLogicManager logicManager = new ScorePanelLogicManager();
 
     /// <summary>
-    /// Runs the base setup, then subscribes to Game events, where score updates are raised.
+    /// Runs the base setup, then subscribes to Game events, where score updates and round starts are raised.
     /// </summary>
     protected override void Awake()
     {
@@ -40,7 +41,8 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
     }
 
     /// <summary>
-    /// Handles a Game event, routed by its verb and subject. Shows the new score on a score update, and ignores anything else.
+    /// Handles a Game event, routed by its verb and subject. Shows the new score on a score update,
+    /// resets the score when a round starts, and ignores anything else.
     /// </summary>
     /// <param name="e">The Game event to handle.</param>
     private void OnEvent(Event e)
@@ -70,6 +72,9 @@ public class ScorePanelCoordinator : PanelCoordinator<ScorePanelUIManager>
         }
     }
 
+    /// <summary>
+    /// Resets the shown score to 0 and displays it, for the start of a round.
+    /// </summary>
     private void ResetScore()
     {
         logicManager.Reset();

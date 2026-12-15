@@ -4,10 +4,12 @@
 ///
 /// Responsibilities:
 /// - Hold the score the panel shows, as last sent by the Game.
+/// - Reset the score to 0 when a round starts.
 /// - Format the score as the text the panel displays.
 ///
 /// Usage:
-/// - Created and owned by ScorePanelCoordinator, which gives it each new score and asks it for the text to show.
+/// - Created and owned by ScorePanelCoordinator, which gives it each new score, resets it on each round start,
+///   and asks it for the text to show.
 /// - Plain C# class, so it isn't attached to a GameObject.
 /// </summary>
 public class ScorePanelLogicManager
@@ -35,6 +37,9 @@ public class ScorePanelLogicManager
         return score.ToString();
     }
 
+    /// <summary>
+    /// Resets the score shown on the panel to 0, for the start of a round.
+    /// </summary>
     public void Reset()
     {
         score = 0;

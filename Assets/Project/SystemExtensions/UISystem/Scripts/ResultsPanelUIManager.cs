@@ -10,10 +10,12 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Register with the UI system under its ResultsPanel registration key, so UI commands carrying that key reach it.
 /// - Open its panel on a UI Open command, asking the Game for the final score and showing it.
 /// - Close its panel on a UI Close command.
+/// - Restart the game from its restart button, by hiding itself and asking the Game to start a new round.
 ///
 /// Usage:
 /// - Add it to a GameObject under the Canvas, and keep that GameObject active so it registers in Start.
 /// - Assign its CanvasGroup and final score text in the Inspector, through PanelUIManager's fields.
+/// - Add OnClick_Restart to the restart button's OnClick in the Inspector.
 /// - Opened by the Game's request when a round ends, which the UI flow controller turns into an Open command.
 /// - Needs no coordinator, since it only reads the score once when it opens and keeps no logic of its own.
 /// </summary>
@@ -58,6 +60,10 @@ public class ResultsPanelUIManager : PanelUIManager, ICommandProcessor
         Show();
     }
 
+    /// <summary>
+    /// Called by the restart button. Hides the panel, then sends a Game Restart command with subject Round,
+    /// so the Game starts a new round.
+    /// </summary>
     public void OnClick_Restart()
     {
         Hide();

@@ -12,6 +12,7 @@ using UnityEngine;
 /// - Create the pool's targets once, hidden, each with an ID matching its position in the pool.
 /// - Spawn a hidden target at a random position inside its area, when one is free.
 /// - Hide a target by its ID, freeing it to spawn again.
+/// - Hide every target at once, when a round ends.
 ///
 /// Usage:
 /// - Add it to the Targets GameObject under the Canvas, and assign the target prefab and pool size in the Inspector.
@@ -70,6 +71,9 @@ public class TargetPool : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Hides every target, freeing them all to be spawned again. The targets stay in the pool.
+    /// </summary>
     public void HideTargets()
     {
         foreach (var target in targets)

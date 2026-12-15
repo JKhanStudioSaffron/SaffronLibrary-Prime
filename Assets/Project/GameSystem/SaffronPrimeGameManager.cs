@@ -17,10 +17,11 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Hold the ScoreTracker and TargetPool, and decide what each does and when.
 /// - Take the target pool when it registers itself with a Register command.
 /// - Initialize the game once every system is ready, by creating the targets and raising GameSystemReady.
-/// - Start each round, by resetting the score and scheduling the target spawns and the round countdown.
+/// - Start each round, by resetting the score and scheduling the target spawns and the round countdown,
+///   both for the first round and when a Restart command arrives.
 /// - Raise the round's Started and Ended events from the countdown's start and end actions.
-/// - End the round when the Scheduler reports the countdown has ended, by cancelling the scheduled jobs
-///   and asking the UI to open the results panel.
+/// - End the round when the Scheduler reports the countdown has ended, by hiding the targets, cancelling the
+///   scheduled jobs and asking the UI to open the results panel.
 /// - Answer queries for the score.
 /// - When a target is tapped, hide it, add a point and announce the new score.
 ///
@@ -29,6 +30,7 @@ using SaffronLibrary.Prime.Systems.UI;
 /// - Relies on the target pool registering before SystemsReady, which SaffronPrimeInitializationManager's execution order guarantees.
 /// - Holds no game rules itself. Those live in ScoreTracker and the pool.
 /// - Time belongs to the Scheduler. The Game only recognizes its countdown by correlation ID and reacts when it ends.
+/// - Restarts in place, without reloading the scene, since every round starts from the countdown's Started event.
 /// - Not a MonoBehaviour, so it isn't attached to a GameObject.
 /// </summary>
 public class SaffronPrimeGameManager
@@ -75,7 +77,8 @@ public class SaffronPrimeGameManager
 
     /// <summary>
     /// Handles a Game domain command passed on by SaffronPrimeGameFlowController, routed by its verb and subject.
-    /// Registers the target pool on Register with subject Pool, and ignores anything else.
+    /// Registers the target pool on Register with subject Pool, starts a new round on Restart with subject Round,
+    /// and ignores anything else.
     /// </summary>
     /// <param name="cmd">The command to handle.</param>
     public void ProcessCommand(ICommand cmd)
@@ -319,7 +322,8 @@ public class SaffronPrimeGameManager
     }
 
     /// <summary>
-    /// Ends the round. Cancels every scheduled job, which stops the target spawns, then sends a UI Open request
+    /// Ends the round. Hides every target, so none can be tapped after time is up or carry into the next round,
+    /// cancels every scheduled job, which stops the target spawns, then sends a UI Open request
     /// carrying the command to open the results panel.
     /// </summary>
     private void EndRound()
